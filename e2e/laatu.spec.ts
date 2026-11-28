@@ -301,3 +301,16 @@ test('sovelluksen nimi näkyy kaikkialla samana', async ({ page, request, baseUR
   const manifest = await (await request.get(new URL(manifestHref!, `${baseURL}/`).href)).json();
   expect([manifest.name, manifest.short_name]).toEqual(['Enchorded', 'Enchorded']);
 });
+
+/*
+ * Kotivalikosta avatulla iPhonella palkin sisältö alkaa 16 px alempaa, koska
+ * iOS häivyttää tilapalkin alueen ja häivytys osui painikkeisiin. Lisä tulee
+ * vain turva-alueen kanssa; ilman sitä (selain, tietokone) palkki on ennallaan.
+ * Turva-aluetta ei voi jäljitellä testiselaimessa, joten tämä vartioi vain
+ * jälkimmäistä puolta.
+ */
+test('yläpalkin täyte ilman turva-aluetta on ennallaan', async ({ page }) => {
+  await avaaLista(page);
+  const taytto = await page.locator('.topbar').evaluate((el) => getComputedStyle(el).paddingTop);
+  expect(taytto).toBe('8px');
+});

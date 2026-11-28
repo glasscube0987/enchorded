@@ -287,7 +287,14 @@ textarea:focus {
   gap: 4px;
   /* Turva-alue palkin omana täyttönä, jotta sisältö pysyy kameran alapuolella
      myös kun palkki on tarttunut näkymän yläreunaan. */
-  padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
+  /*
+   * Tilapalkin alla olevalla sovelluksella (kotivalikosta avattu,
+   * black-translucent) iOS häivyttää tilapalkin alueen ja vähän sen alta, jotta
+   * kello erottuu. Häivytys osui palkin painikkeiden yläreunaan, joten
+   * silloin – ja vain silloin, kun yläreunassa on turva-alue – palkin sisältö
+   * alkaa 16 px alempaa. Selaimessa turva-alue on nolla eikä mikään muutu.
+   */
+  padding: calc(8px + env(safe-area-inset-top) + min(16px, env(safe-area-inset-top))) 10px 8px;
   position: sticky;
   top: 0;
   background: color-mix(in srgb, var(--bg) 85%, transparent);
@@ -882,7 +889,8 @@ button.small {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 10px
+  padding: calc(10px + env(safe-area-inset-top) + min(16px, env(safe-area-inset-top)))
+    calc(12px + env(safe-area-inset-right)) 10px
     calc(14px + env(safe-area-inset-left));
   background: color-mix(in srgb, var(--danger) 22%, var(--surface));
   border-bottom: 1px solid var(--danger);
