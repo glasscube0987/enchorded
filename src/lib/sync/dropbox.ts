@@ -122,8 +122,19 @@ export function authorizeUrl(clientId: string, redirect: string, challenge: stri
   return url.toString();
 }
 
+/**
+ * Tunnuksen vaihto katkaisee kirjautumisen. Kirjautuminen kuuluu sille
+ * Dropbox-sovellukselle jolla se tehtiin, ja jokaisella sovelluksella on oma
+ * kansionsa (Apps/<nimi>). Uudelleenasennus pyyhki käyttäjän oman avaimen,
+ * kirjautuminen tehtiin oletustunnuksella, ja kun avain syötettiin takaisin,
+ * pilvihaku listasi yhä oletussovelluksen tyhjää kansiota eikä omia kopioita.
+ * Asetukset tallentavat tunnuksen joka kerta, joten vain todellinen muutos
+ * kirjaa ulos.
+ */
 export function setDropboxClientId(id: string): void {
+  const ennen = getDropboxClientId();
   localStorage.setItem(CLIENT_ID_KEY, id.trim());
+  if (getDropboxClientId() !== ennen) forgetTokens();
 }
 
 /** Kutsutaan sovelluksen käynnistyessä: viimeistelee OAuth-paluun jos URL:ssa on code. */

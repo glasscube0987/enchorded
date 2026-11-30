@@ -7,6 +7,7 @@ import {
   expiryFromResponse,
   getDropboxClientId,
   getDropboxClientIdOverride,
+  dropboxProvider,
   setDropboxClientId,
 } from './dropbox';
 
@@ -84,6 +85,28 @@ describe('Dropbox-tunnus', () => {
     setDropboxClientId('oma-avain');
     setDropboxClientId('');
     expect(getDropboxClientId()).toBe(DEFAULT_CLIENT_ID);
+  });
+
+  /* Kirjautuminen kuuluu sille sovellukselle jolla se tehtiin: vanhalla
+     kirjautumisella pilvihaku listasi väärän sovelluksen kansiota. */
+  it('tunnuksen vaihto katkaisee kirjautumisen', () => {
+    localStorage.setItem('sanoittaja.dropbox.token', 'vanha');
+    localStorage.setItem('sanoittaja.dropbox.refresh', 'vanha');
+    expect(dropboxProvider.isConnected()).toBe(true);
+    setDropboxClientId('chordlog-avain');
+    expect(dropboxProvider.isConnected()).toBe(false);
+  });
+
+  it('saman tunnuksen tallennus ei kirjaa ulos', () => {
+    setDropboxClientId('oma-avain');
+    localStorage.setItem('sanoittaja.dropbox.refresh', 'voimassa');
+    setDropboxClientId(' oma-avain ');
+    expect(dropboxProvider.isConnected()).toBe(true);
+    // Tyhjä kenttä ja oletustunnus kirjoitettuna ovat sama sovellus.
+    setDropboxClientId('');
+    localStorage.setItem('sanoittaja.dropbox.refresh', 'voimassa');
+    setDropboxClientId(DEFAULT_CLIENT_ID);
+    expect(dropboxProvider.isConnected()).toBe(true);
   });
 });
 
