@@ -251,6 +251,12 @@ Varmuuskopion nimessä on laite (`sync/device.ts`), jottei kahden laitteen
 saman päivän kopio kirjoitu toistensa päälle. Poistot eivät leviä: poistettu
 palaa tuonnissa. Se on tiedossa ja turvallinen, ja hautakivet ovat oma työnsä.
 
+**Palautuksen tiedostovalitsin ei rajaa tyyppiä.** `accept="application/json"`
+teki iPhonen valitsimessa Dropboxissa olevasta kopiosta harmaan, koska
+tiedostopalvelu ilmoitti eri tyypin – uudelleenasennetulla laitteella se oli
+ainoa tie saada kirjasto takaisin. Tuonti tarkistaa sisällön itse, ja väärä
+tiedosto on tavallinen virhe eikä jäsentimen viesti.
+
 **Versiot.** `DB_VERSION` (`lib/db.ts`) ja `BUNDLE_VERSION`
 (`lib/sync/exportFile.ts`) nousevat erikseen. `importLibrary` hyväksyy myös
 vanhemman paketin: käyttäjillä on oikeita varmuuskopioita, eivätkä ne saa

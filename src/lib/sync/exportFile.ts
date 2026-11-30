@@ -94,11 +94,18 @@ export async function exportLibrary(): Promise<Blob> {
  * siksi, että sovellukseen on myöhemmin lisätty uutta tallennettavaa.
  */
 export async function importLibrary(file: Blob): Promise<ImportResult> {
-  const bundle = JSON.parse(await file.text()) as ExportBundle;
+  /* Valitsin ei enää rajaa tiedostotyyppiä, joten väärä tiedosto on
+     tavallinen virhe eikä selaimen JSON-jäsentimen viesti. */
+  let bundle: ExportBundle;
+  try {
+    bundle = JSON.parse(await file.text()) as ExportBundle;
+  } catch {
+    throw new Error('Tiedosto ei ole Enchorded-varmuuskopio');
+  }
   /* `app` on tiedostomuodon tunniste eikä sovelluksen nimi: se pysyy
      «sanoittaja», jotta vanhemmassa versiossa oleva laite lukee myös
      nimenvaihdon jälkeen tehdyt kopiot. */
-  if (bundle.app !== 'sanoittaja') throw new Error('Tiedosto ei ole Enchorded-varmuuskopio');
+  if (!bundle || bundle.app !== 'sanoittaja') throw new Error('Tiedosto ei ole Enchorded-varmuuskopio');
 
   /*
    * Uudempi paketti torjutaan, vanhempi kelpaa.

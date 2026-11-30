@@ -481,10 +481,13 @@ export default function SongList({
           {backupNote()}
         </div>
         <div className="status">{status}</div>
+        {/* Ei accept-rajausta. iOS:n valitsin vertaa sitä siihen tyyppiin jonka
+            tiedostopalvelu ilmoittaa, ja Dropboxissa oleva varmuuskopio näkyi
+            harmaana eikä sitä voinut valita – uudelleenasennetulla laitteella
+            ainoa tie palauttaa kirjasto. Tuonti tarkistaa sisällön itse. */}
         <input
           ref={fileInput}
           type="file"
-          accept="application/json"
           hidden
           onChange={(e) => {
             const file = e.target.files?.[0];
