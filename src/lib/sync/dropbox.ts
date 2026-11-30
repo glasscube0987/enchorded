@@ -205,7 +205,7 @@ async function dropboxUpload(token: string, path: string, content: Blob | string
 }
 
 
-interface DropboxEntry {
+export interface DropboxEntry {
   '.tag': string;
   name: string;
   path_lower?: string;
@@ -224,6 +224,40 @@ function lukuvirhe(status: number, teksti: string): Error {
     return new Error('Dropboxin lukuoikeus puuttuu. Kirjaudu uudelleen.');
   }
   return new Error(`Dropbox-haku epäonnistui (${status}): ${teksti}`);
+}
+
+interface ListFolderResult {
+  entries?: DropboxEntry[];
+  cursor?: string;
+  has_more?: boolean;
+}
+
+/** Turvaraja: rikkinäinen palvelu ei saa jättää listausta kiertämään loputtomiin. */
+const SIVUJA_ENINTAAN = 100;
+
+/**
+ * Kansion kaikki tiedostot, sivu kerrallaan.
+ *
+ * Dropbox palauttaa listauksen sivuina eikä aikajärjestyksessä. Ensimmäinen
+ * versio luki vain ensimmäisen sivun, ja käyttäjä näki kopionsa vain
+ * syyskuuhun asti: kaikki sitä uudemmat olivat jatkosivuilla. Juuri tuorein
+ * kopio on se jota uudelleenasennuksen jälkeen tarvitaan.
+ */
+export async function listaaKansio(token: string): Promise<DropboxEntry[]> {
+  const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+  const kaikki: DropboxEntry[] = [];
+  let url = 'https://api.dropboxapi.com/2/files/list_folder';
+  let body: object = { path: '' };
+  for (let sivu = 0; sivu < SIVUJA_ENINTAAN; sivu++) {
+    const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
+    if (!res.ok) throw lukuvirhe(res.status, await res.text());
+    const data = (await res.json()) as ListFolderResult;
+    kaikki.push(...(data.entries ?? []));
+    if (!data.has_more || !data.cursor) return kaikki;
+    url = 'https://api.dropboxapi.com/2/files/list_folder/continue';
+    body = { cursor: data.cursor };
+  }
+  return kaikki;
 }
 
 export const dropboxProvider: CloudProvider = {
@@ -256,15 +290,7 @@ export const dropboxProvider: CloudProvider = {
 
   async listBackups() {
     const token = await freshAccessToken();
-    const res = await fetch('https://api.dropboxapi.com/2/files/list_folder', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ path: '' }),
-    });
-    if (!res.ok) throw lukuvirhe(res.status, await res.text());
-
-    const data = (await res.json()) as { entries?: DropboxEntry[] };
-    return (data.entries ?? [])
+    return (await listaaKansio(token))
       // Vain varmuuskopiot, myös sovelluksen aiemmalla nimellä tehdyt.
       .filter((e) => e['.tag'] === 'file' && isBackupFileName(e.name))
       .map((e) => ({
