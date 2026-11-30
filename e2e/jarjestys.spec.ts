@@ -65,11 +65,11 @@ test('yhden laulun listalla ei ole lajitteluvalitsinta', async ({ page }) => {
 test('kirjaston toiminnot ovat asetuksissa eivätkä listalla', async ({ page }) => {
   await avaaMonta(page, BIISIT);
 
-  await expect(page.getByRole('button', { name: 'Back up', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'To file', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Import text' })).toHaveCount(0);
 
   await page.getByLabel('Settings').click();
-  for (const nimi of ['Back up', 'To cloud', 'Restore', 'Import text']) {
+  for (const nimi of ['To file', 'To cloud', 'From file', 'From cloud', 'Import text']) {
     await expect(page.getByRole('button', { name: nimi, exact: true })).toBeVisible();
   }
 });

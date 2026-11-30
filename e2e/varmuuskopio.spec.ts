@@ -38,7 +38,7 @@ test('varmuuskopiointi merkitsee ajankohdan ja päivittää huomautuksen', async
 
   // Selaintestissä lataus menee Playwrightin lataustapahtumaan; jakovalikkoa ei ole.
   const lataus = page.waitForEvent('download');
-  await kirjastoToiminto(page, 'Back up');
+  await kirjastoToiminto(page, 'To file');
   await lataus;
 
   await expect(page.locator('.backup-note')).toContainText('Backed up today');
@@ -51,7 +51,7 @@ test('varmuuskopiointi merkitsee ajankohdan ja päivittää huomautuksen', async
 test('varmuuskopio ladataan kun jakamista ei tueta', async ({ page }) => {
   await avaaLista(page);
   const lataus = page.waitForEvent('download');
-  await kirjastoToiminto(page, 'Back up');
+  await kirjastoToiminto(page, 'To file');
   const tiedosto = await lataus;
   // Nimessä on päiväys ja laite: kaksi laitetta ei saa kirjoittaa samaan
   // tiedostoon samana päivänä.

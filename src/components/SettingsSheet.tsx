@@ -20,6 +20,7 @@ interface Props {
   onBackup?: () => void;
   onCloud?: () => void;
   onRestore?: () => void;
+  onCloudRestore?: () => void;
   onImportText?: () => void;
 }
 
@@ -28,6 +29,7 @@ export default function SettingsSheet({
   onBackup,
   onCloud,
   onRestore,
+  onCloudRestore,
   onImportText,
 }: Props) {
   const { t, lang, setLang } = useI18n();
@@ -63,14 +65,33 @@ export default function SettingsSheet({
 
         {/* Pilvinäkymästä avattuna asetuksissa on vain tunnukset: kirjaston
             toiminnot kuuluvat laululistalle eivätkä pilvivalikon sisään. */}
-        {onBackup && onCloud && onRestore && onImportText && (
+        {/* Vienti ja palautus omilla riveillään, kumpikin sekä tiedostolle että
+            pilvelle. Pilvestä palauttaminen oli «Pilveen»-painikkeen takana,
+            eikä käyttäjä löytänyt sitä edes kirjastoa uudelleenasennuksen
+            jälkeen palauttaessaan – juuri silloin kun sitä tarvitaan. */}
+        {onBackup && onCloud && onRestore && onCloudRestore && onImportText && (
           <>
             <h3 className="settings-group">{t('settings.library')}</h3>
-            <div className="field">
+            <div className="field" role="group" aria-labelledby={`${otsikko}-vienti`}>
+              <span className="field-label" id={`${otsikko}-vienti`}>
+                {t('settings.backupGroup')}
+              </span>
               <div className="button-row">
                 <button onClick={onBackup}>{t('list.downloadBackup')}</button>
                 <button onClick={onCloud}>{t('list.cloudBackup')}</button>
+              </div>
+            </div>
+            <div className="field" role="group" aria-labelledby={`${otsikko}-palautus`}>
+              <span className="field-label" id={`${otsikko}-palautus`}>
+                {t('settings.restoreGroup')}
+              </span>
+              <div className="button-row">
                 <button onClick={onRestore}>{t('list.importBackup')}</button>
+                <button onClick={onCloudRestore}>{t('list.cloudRestore')}</button>
+              </div>
+            </div>
+            <div className="field">
+              <div className="button-row">
                 <button onClick={onImportText}>{t('import.open')}</button>
               </div>
             </div>

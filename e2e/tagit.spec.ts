@@ -269,8 +269,7 @@ test('kadonnut tagi ei jätä suodatinta päälle', async ({ page }) => {
   expect(await nimet(page)).toEqual(['Alfa']);
 
   await kirjauduDropboxiin(page);
-  await kirjastoToiminto(page, 'To cloud');
-  await page.getByRole('button', { name: 'Fetch from cloud' }).click();
+  await kirjastoToiminto(page, 'From cloud');
   await page.locator('.cloud-files button').click();
   await page.locator('.sheet').getByRole('button', { name: 'Close' }).click();
 

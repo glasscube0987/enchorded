@@ -48,9 +48,10 @@ const en = {
   'list.emptyTitle': 'No songs yet.',
   'list.emptyHint': 'Tap “New song” to start — lyrics, chords and recordings are stored on your device.',
   'list.meta': '{lines} lines · edited {date}',
-  'list.downloadBackup': 'Back up',
+  'list.downloadBackup': 'To file',
   'list.cloudBackup': 'To cloud',
-  'list.importBackup': 'Restore',
+  'list.importBackup': 'From file',
+  'list.cloudRestore': 'From cloud',
   'list.preparingBackup': 'Preparing backup…',
   'list.backupDownloaded': 'Backup saved.',
   'list.backupNever': 'No backup yet — songs live only on this device.',
@@ -239,11 +240,14 @@ const en = {
 
   'cloud.title': 'Back up to cloud',
   'cloud.description':
-    'The whole library — songs, chords and recordings — goes into your own cloud account as one file that “Restore” reads back. One file per day and device, so backups from your other devices stay. “Fetch from cloud” merges one back: a newer version here is never overwritten by an older one.',
+    'The whole library — songs, chords and recordings — goes into your own cloud account as one file. One file per day and device, so backups from your other devices stay. To bring one back, use Settings → Restore → From cloud.',
+  'cloud.restoreTitle': 'Restore from cloud',
+  'cloud.restoreDescription':
+    'Backups in your Dropbox, newest first. The one you pick is merged into this library: a newer version here is never overwritten by an older one.',
   'cloud.exportDropbox': 'Back up to Dropbox',
   'cloud.signInDropbox': 'Sign in to Dropbox',
   'cloud.exportDrive': 'Back up to Google Drive',
-  'cloud.fetchFromCloud': 'Fetch from cloud',
+  'cloud.refreshList': 'Refresh list',
   'cloud.listing': 'Listing backups…',
   'cloud.noBackups': 'No backups in the cloud yet.',
   'cloud.fetching': 'Fetching {file}…',
@@ -256,6 +260,8 @@ const en = {
 
   'settings.title': 'Settings',
   'settings.library': 'Library',
+  'settings.backupGroup': 'Back up',
+  'settings.restoreGroup': 'Restore',
   'settings.preferences': 'General',
   'settings.credentials': 'Cloud credentials',
   'settings.language': 'Language',
@@ -332,9 +338,10 @@ const fi: Record<Key, string> = {
   'list.emptyHint':
     'Aloita painamalla ”Uusi laulu” – sanat, soinnut ja nauhoitteet tallentuvat puhelimeesi.',
   'list.meta': '{lines} riviä · muokattu {date}',
-  'list.downloadBackup': 'Varmuuskopioi',
+  'list.downloadBackup': 'Tiedostoon',
   'list.cloudBackup': 'Pilveen',
-  'list.importBackup': 'Palauta',
+  'list.importBackup': 'Tiedostosta',
+  'list.cloudRestore': 'Pilvestä',
   'list.preparingBackup': 'Kootaan varmuuskopiota…',
   'list.backupDownloaded': 'Varmuuskopio tallennettu.',
   'list.backupNever': 'Ei varmuuskopiota — laulut ovat vain tässä laitteessa.',
@@ -525,11 +532,14 @@ const fi: Record<Key, string> = {
 
   'cloud.title': 'Varmuuskopioi pilveen',
   'cloud.description':
-    'Koko kirjasto — laulut, soinnut ja nauhoitteet — menee omalle pilvitilillesi yhtenä tiedostona, jonka ”Palauta” lukee takaisin. Yksi tiedosto päivää ja laitetta kohti, joten toisen laitteen kopiot säilyvät. ”Hae pilvestä” yhdistää kopion takaisin: täällä oleva uudempi versio ei koskaan korvaudu vanhemmalla.',
+    'Koko kirjasto — laulut, soinnut ja nauhoitteet — menee omalle pilvitilillesi yhtenä tiedostona. Yksi tiedosto päivää ja laitetta kohti, joten toisen laitteen kopiot säilyvät. Kopion saa takaisin asetuksista: Palauta → Pilvestä.',
+  'cloud.restoreTitle': 'Palauta pilvestä',
+  'cloud.restoreDescription':
+    'Varmuuskopiot Dropboxissasi, uusin ensin. Valitsemasi kopio yhdistetään tähän kirjastoon: täällä oleva uudempi versio ei koskaan korvaudu vanhemmalla.',
   'cloud.exportDropbox': 'Varmuuskopioi Dropboxiin',
   'cloud.signInDropbox': 'Kirjaudu Dropboxiin',
   'cloud.exportDrive': 'Varmuuskopioi Google Driveen',
-  'cloud.fetchFromCloud': 'Hae pilvestä',
+  'cloud.refreshList': 'Päivitä lista',
   'cloud.listing': 'Haetaan kopioiden listaa…',
   'cloud.noBackups': 'Pilvessä ei ole vielä kopioita.',
   'cloud.fetching': 'Haetaan {file}…',
@@ -542,6 +552,8 @@ const fi: Record<Key, string> = {
 
   'settings.title': 'Asetukset',
   'settings.library': 'Kirjasto',
+  'settings.backupGroup': 'Varmuuskopioi',
+  'settings.restoreGroup': 'Palauta',
   'settings.preferences': 'Yleiset',
   'settings.credentials': 'Pilvitunnukset',
   'settings.language': 'Kieli',

@@ -59,7 +59,8 @@ export default function SongList({
 }: Props) {
   const { t, lang } = useI18n();
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [cloudOpen, setCloudOpen] = useState(false);
+  /* Pilvilakana avataan joko vientiin tai palautukseen, ei molempiin yhtä aikaa. */
+  const [cloudOpen, setCloudOpen] = useState<'backup' | 'restore' | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [status, setStatus] = useState('');
   // null = ”Kaikki laulut”, joka ei ole tallennettu setti vaan oletusnäkymä.
@@ -505,7 +506,11 @@ export default function SongList({
           }}
           onCloud={() => {
             setSettingsOpen(false);
-            setCloudOpen(true);
+            setCloudOpen('backup');
+          }}
+          onCloudRestore={() => {
+            setSettingsOpen(false);
+            setCloudOpen('restore');
           }}
           onRestore={() => {
             setSettingsOpen(false);
@@ -567,7 +572,8 @@ export default function SongList({
       )}
       {cloudOpen && (
         <CloudSheet
-          onClose={() => setCloudOpen(false)}
+          mode={cloudOpen}
+          onClose={() => setCloudOpen(null)}
           onBackedUp={() => setBackupDays(daysSinceBackup())}
           onImported={onLibraryChanged}
         />

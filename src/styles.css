@@ -1535,7 +1535,8 @@ button.small {
   gap: 6px;
 }
 
-.field label {
+.field label,
+.field .field-label {
   font-size: 13px;
   color: var(--text-dim);
 }

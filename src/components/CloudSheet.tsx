@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useT } from '../lib/i18n';
 import { dropboxProvider } from '../lib/sync/dropbox';
 import { gdriveProvider } from '../lib/sync/gdrive';
@@ -11,6 +11,8 @@ import SettingsSheet from './SettingsSheet';
 import { useDialog } from './useDialog';
 
 interface Props {
+  /** Vienti vai palautus. Palautus oli vientilakanan alalaidassa, eikä sitä löytänyt. */
+  mode: 'backup' | 'restore';
   onClose: () => void;
   /** Kutsutaan onnistuneen viennin jälkeen, jotta listan huomautus päivittyy. */
   onBackedUp: () => void;
@@ -18,7 +20,7 @@ interface Props {
   onImported: () => void;
 }
 
-export default function CloudSheet({ onClose, onBackedUp, onImported }: Props) {
+export default function CloudSheet({ mode, onClose, onBackedUp, onImported }: Props) {
   const t = useT();
   const dialogi = useRef<HTMLDivElement>(null);
   const otsikko = useId();
@@ -83,6 +85,19 @@ export default function CloudSheet({ onClose, onBackedUp, onImported }: Props) {
     }
   }
 
+  /*
+   * Palautus listaa kopiot heti kun lakana avataan: «Pilvestä» on jo käyttäjän
+   * oma napautus, ja toinen painike samaan asiaan oli juuri se kohta jota ei
+   * löytänyt. Kirjautumista ei aloiteta pyytämättä, koska se vie pois
+   * sovelluksesta – kirjautumaton näkee painikkeen.
+   */
+  const listattu = useRef(false);
+  useEffect(() => {
+    if (mode !== 'restore' || listattu.current || !dropboxProvider.isConnected()) return;
+    listattu.current = true;
+    void listaa();
+  }, [mode]);
+
   async function hae(file: CloudFile) {
     if (!dropboxProvider.downloadBackup) return;
     setBusy(true);
@@ -117,22 +132,26 @@ export default function CloudSheet({ onClose, onBackedUp, onImported }: Props) {
         className="sheet"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 id={otsikko}>{t('cloud.title')}</h2>
-        <p className="status">{t('cloud.description')}</p>
-        <div className="button-row">
-          <button disabled={busy} onClick={() => upload(dropboxProvider)}>
-            {t(dropboxProvider.isConnected() ? 'cloud.exportDropbox' : 'cloud.signInDropbox')}
-          </button>
-          <button disabled={busy} onClick={() => upload(gdriveProvider)}>
-            {t('cloud.exportDrive')}
-          </button>
-        </div>
+        <h2 id={otsikko}>{t(mode === 'restore' ? 'cloud.restoreTitle' : 'cloud.title')}</h2>
+        <p className="status">
+          {t(mode === 'restore' ? 'cloud.restoreDescription' : 'cloud.description')}
+        </p>
+        {mode === 'backup' && (
+          <div className="button-row">
+            <button disabled={busy} onClick={() => upload(dropboxProvider)}>
+              {t(dropboxProvider.isConnected() ? 'cloud.exportDropbox' : 'cloud.signInDropbox')}
+            </button>
+            <button disabled={busy} onClick={() => upload(gdriveProvider)}>
+              {t('cloud.exportDrive')}
+            </button>
+          </div>
+        )}
         {/* Haku vain Dropboxille, samoin kuin taustakopio: Driven token elää
             vain istunnon ajan. */}
-        {dropboxProvider.listBackups && (
+        {mode === 'restore' && dropboxProvider.listBackups && (
           <div className="button-row">
             <button disabled={busy} onClick={listaa}>
-              {t('cloud.fetchFromCloud')}
+              {t(dropboxProvider.isConnected() ? 'cloud.refreshList' : 'cloud.signInDropbox')}
             </button>
           </div>
         )}

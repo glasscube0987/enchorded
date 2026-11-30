@@ -116,7 +116,7 @@ test('uusi varmuuskopio sisältää settilistat ja merkinnät', async ({ page })
   await page.reload();
 
   const lataus = page.waitForEvent('download');
-  await kirjastoToiminto(page, 'Back up');
+  await kirjastoToiminto(page, 'To file');
   const tiedosto = await lataus;
   const polku = await tiedosto.path();
   const sisalto = JSON.parse(readFileSync(polku!, 'utf8'));

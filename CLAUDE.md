@@ -251,6 +251,14 @@ Varmuuskopion nimessä on laite (`sync/device.ts`), jottei kahden laitteen
 saman päivän kopio kirjoitu toistensa päälle. Poistot eivät leviä: poistettu
 palaa tuonnissa. Se on tiedossa ja turvallinen, ja hautakivet ovat oma työnsä.
 
+**Vienti ja palautus ovat omilla riveillään**, kumpikin tiedostolle ja
+pilvelle (asetusten Kirjasto: «Varmuuskopioi» ja «Palauta»). Pilvestä
+palauttaminen oli «Pilveen»-painikkeen takana, eikä käyttäjä löytänyt sitä
+uudelleenasennuksen jälkeen – ainoana hetkenä jolloin sitä todella tarvitaan.
+Palautuslakana listaa kopiot heti avattaessa, mutta kirjautumista se ei
+aloita itse, koska se vie pois sovelluksesta. Dropboxin listaus on sivutettu
+eikä aikajärjestyksessä, joten jatkosivut luetaan aina (`listaaKansio`).
+
 **Palautuksen tiedostovalitsin ei rajaa tyyppiä.** `accept="application/json"`
 teki iPhonen valitsimessa Dropboxissa olevasta kopiosta harmaan, koska
 tiedostopalvelu ilmoitti eri tyypin – uudelleenasennetulla laitteella se oli
