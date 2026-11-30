@@ -30,6 +30,7 @@ import SetlistPicker from './SetlistPicker';
 import SettingsSheet from './SettingsSheet';
 import SwipeRow from './SwipeRow';
 import { useDialog } from './useDialog';
+import Brand from './Brand';
 
 interface Props {
   songs: Song[];
@@ -216,7 +217,7 @@ export default function SongList({
           liukuväri on taustana. Se kertoo missä ollaan, eikä toistu muualla
           ettei se kulu. */}
       <header className="topbar home">
-        <h1 className="brand">{t('app.name')}</h1>
+        <Brand name={t('app.name')} />
         <button
           className="icon-button"
           onClick={() => setSettingsOpen(true)}

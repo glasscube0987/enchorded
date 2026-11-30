@@ -297,6 +297,8 @@ test('sovelluksen nimi näkyy kaikkialla samana', async ({ page, request, baseUR
   await avaaLista(page);
   await expect(page).toHaveTitle('Enchorded');
   await expect(page.locator('.topbar h1.brand')).toHaveText('Enchorded');
+  // Logon sointu on koristetta: ruudunlukija kuulee pelkän nimen.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Enchorded');
   const manifestHref = await page.locator('link[rel="manifest"]').getAttribute('href');
   const manifest = await (await request.get(new URL(manifestHref!, `${baseURL}/`).href)).json();
   expect([manifest.name, manifest.short_name]).toEqual(['Enchorded', 'Enchorded']);

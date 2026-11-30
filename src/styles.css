@@ -326,14 +326,47 @@ textarea:focus {
 }
 
 /*
- * Sovelluksen nimi kirjaston yläpalkissa. Kirkkain turkoosi on varattu tälle ja
- * live-tilan laulun nimelle: isossa koossa se on sovelluksen tunnusmerkki,
- * pienessä se hehkuisi ja sumentaisi kirjaimet.
+ * Sovelluksen nimi kirjaston yläpalkissa. Pelkkänä nimenä (kieli jonka nimessä
+ * ei ole «chord»-osaa) se on kirkkaimmalla turkoosilla, joka on isossa koossa
+ * tunnusmerkki; pienessä se hehkuisi ja sumentaisi kirjaimet. Logona väri on
+ * alla.
  */
 .topbar h1.brand {
   font-size: 22px;
   font-weight: 700;
   color: var(--accent-strong);
+}
+
+/*
+ * Logo: nimi tekstin värillä ja sointu Am7 c-kirjaimen yllä musiikin
+ * turkoosilla. Kirkkain turkoosi ei sovi 11 pikselin sointuun (se hehkuu),
+ * joten sointu on `--accent` kuten soinnut lehdellä. Yläreunan täyte tekee
+ * soinnulle tilan palkin sisään: rivi pysyy painikkeiden 44 pikselin
+ * korkuisena, eikä `overflow: hidden` leikkaa sointua, koska täyte on
+ * otsikon omaa aluetta.
+ */
+.topbar h1.brand-logo {
+  color: var(--text);
+  padding-top: 10px;
+}
+
+.brand-chord {
+  position: relative;
+}
+
+.brand-chord::before {
+  content: 'Am7';
+  content: 'Am7' / '';
+  position: absolute;
+  left: 0.04em;
+  bottom: 100%;
+  margin-bottom: -3px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--accent);
 }
 
 /*
