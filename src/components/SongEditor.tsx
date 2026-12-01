@@ -40,8 +40,10 @@ import {
 import { getSections, sectionTitle } from '../lib/sections';
 import { sameTag } from '../lib/tags';
 import { barRowOf } from '../lib/bars';
-import { printSheet } from '../lib/print';
-import { nuotitValmiina, piirtoKesken } from '../lib/abcRender';
+import { songPdf } from '../lib/pdf/songPdf';
+import { asciiNimi, pdfNimi } from '../lib/pdf/nimi';
+import { downloadBlob, shareBlob } from '../lib/sync/exportFile';
+import { reportFailure } from '../lib/failures';
 import { useAnnotations } from '../lib/useAnnotations';
 import { isBlankLine, meterGutter, repeatGutter } from '../lib/render';
 import ConfirmSheet from './ConfirmSheet';
@@ -111,6 +113,24 @@ export default function SongEditor({
   const [lineTargetId, setLineTargetId] = useState<string | null>(null);
   const [barsTargetId, setBarsTargetId] = useState<string | null>(null);
   const [melodyTargetId, setMelodyTargetId] = useState<string | null>(null);
+  const lehtiRef = useRef<HTMLDivElement>(null);
+  const [pdfKesken, setPdfKesken] = useState(false);
+
+  async function viePdf() {
+    const lehti = lehtiRef.current?.querySelector<HTMLElement>('.song-sheet');
+    if (!lehti) return;
+    setPdfKesken(true);
+    try {
+      const otsikko = song.title || t('app.untitled');
+      const blob = await songPdf(lehti, otsikko);
+      const nimi = pdfNimi(otsikko);
+      if (!(await shareBlob(blob, nimi))) downloadBlob(blob, asciiNimi(nimi));
+    } catch (err) {
+      reportFailure('pdf', err);
+    } finally {
+      setPdfKesken(false);
+    }
+  }
   const [tagsOpen, setTagsOpen] = useState(false);
   const [poistoAuki, setPoistoAuki] = useState(false);
   const nimirivi = useRef<HTMLDivElement>(null);
@@ -492,16 +512,10 @@ export default function SongEditor({
             {t('editor.addLine')}
           </button>
           <button onClick={() => setImportAfterId(null)}>{t('import.pasteText')}</button>
-          {/* Tulostusvalikosta valitaan "Tallenna PDF:nä"; erillistä kirjastoa ei tarvita. */}
-          <button
-            onClick={() => {
-              /* Nuottikuva piirtyy lehdelle jo editorin avautuessa. Vain jos
-                 piirto on yhä kesken, tulostus odottaa sitä – muuten se
-                 tapahtuu heti, koska iOS voi estää viivästetyn tulostusikkunan. */
-              if (piirtoKesken()) void nuotitValmiina().then(() => printSheet());
-              else printSheet();
-            }}
-          >
+          {/* PDF tehdään itse ja annetaan jakovalikkoon: asennetussa
+              iPhone-sovelluksessa selaimen tulostus ei avautunut lainkaan.
+              Ctrl+P tulostaa yhä saman lehden (`@media print`). */}
+          <button disabled={pdfKesken} onClick={() => void viePdf()}>
             {t('editor.exportPdf')}
           </button>
           <button
@@ -516,7 +530,9 @@ export default function SongEditor({
         {/* Tuloste on tämä lehti, joten live-tilassa piirretyt merkinnät
             kulkevat PDF:ään mukana. Editorissa niitä ei voi piirtää: sama
             kosketus ei voi palvella sekä kirjoittamista että piirtämistä. */}
-        <SongSheet song={song} annotations={notes} />
+        <div ref={lehtiRef}>
+          <SongSheet song={song} annotations={notes} />
+        </div>
       </main>
 
       {poistoAuki && (

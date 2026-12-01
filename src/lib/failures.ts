@@ -12,7 +12,7 @@
  */
 
 /** Mitä yritettiin: viesti käyttäjälle riippuu siitä mitä jäi tekemättä. */
-export type FailureKind = 'save' | 'delete' | 'read';
+export type FailureKind = 'save' | 'delete' | 'read' | 'pdf';
 
 export interface Failure {
   kind: FailureKind;

@@ -263,6 +263,9 @@ Vielä tekemättä:
   ja `tyokalurivi.spec.ts` (WebKit) kaatuvat satunnaisesti kuormassa myös
   ilman muutoksia. CI:n uusinta peittää ne, mutta ne voivat pysäyttää
   julkaisun.
+- **PDF:n kirjasimet ovat vakiokirjasimia** (Courier, Helvetica), eivät
+  sovelluksen omia, ja muut kuin WinAnsi-merkit korvautuvat «?»:llä. Omien
+  kirjasinten upotus vaatisi TrueType-alijoukon tekemisen.
 - **Service worker ei siivoa vanhoja tiedostoja** ennen välimuistin nimen
   vaihtoa, joten jokainen julkaisu jättää edellisen nuottikirjaston (~500 kt)
   laitteelle.

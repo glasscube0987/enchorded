@@ -190,11 +190,12 @@ demoja puhelimella ja vie kaikki pilveen.
   jolloin kädet pysyvät soittimessa. Tekstikoko ja nopeus säädettävissä, ruudun
   napautus pysäyttää ja jatkaa, ja näyttö pidetään hereillä (Wake Lock). Nopeus ja
   tekstikoko muistetaan seuraavalle kerralle.
-- **PDF-vienti** – ”Vie PDF” avaa järjestelmän tulostusvalikon, josta laulun voi
-  tallentaa PDF:nä tai tulostaa. Tuloste on puhdas nuottilehti: soinnut sanojen yllä
-  tasalevyisellä fontilla, osiot otsikoituna ja osiot pyritään pitämään yhdellä
-  sivulla. *iOS: kotivalikkoon asennetussa äpissä tulostus ei aina avaudu suoraan;
-  varareitti on jakovalikon Print → Save to Files.*
+- **PDF-vienti** – ”Vie PDF” tekee laulusta PDF-tiedoston ja antaa sen
+  jakovalikkoon (Tallenna Tiedostoihin, Tulosta, AirDrop); ilman jakamista se
+  ladataan. PDF on sama lehti kuin tuloste: soinnut sanojen yllä, tahdit,
+  melodiat ja tabit, omat merkinnät, ja osiot pyritään pitämään yhdellä sivulla.
+  Kirjasimet ovat PDF:n vakiokirjasimet (Courier, Helvetica). Selaimen oma
+  tulostus (Ctrl+P) tulostaa saman lehden.
 - **Kielet** – käyttöliittymä englanniksi ja suomeksi. Kieli tunnistetaan selaimesta
   (oletus englanti) ja sen voi vaihtaa asetuksista. Osiot tallentuvat kielineutraalina
   lajina, joten kielen voi vaihtaa milloin tahansa ilman että laulut muuttuvat.

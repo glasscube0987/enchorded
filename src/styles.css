@@ -2484,6 +2484,44 @@ textarea.annot-text-body {
   font-weight: 600;
 }
 
+/*
+ * PDF:n mitattava klooni (`lib/pdf/songPdf.ts`): sama lehti paperin väreissä
+ * kuin tulosteessa alla. Arvot ovat kahdessa paikassa, koska tulostuksen
+ * mediakysely ei koske ruudulle ladottua kloonia.
+ */
+.song-sheet.paperi {
+  display: block;
+  background: #fff;
+  color: #000;
+  padding: 0;
+  --ink-red: #c43d2b;
+  --ink-blue: #2a63b8;
+  --ink-green: #237a3e;
+  --ink-white: #000;
+  --ink-amber: #9a6a10;
+}
+
+.song-sheet.paperi .sheet-chords,
+.song-sheet.paperi .sheet-bars,
+.song-sheet.paperi .sheet-section h2,
+.song-sheet.paperi .melody-staff,
+.song-sheet.paperi .melody-text,
+.song-sheet.paperi .sheet-head h1 {
+  color: #000;
+}
+
+.song-sheet.paperi .melody-staff .abcjs-chord {
+  fill: #000;
+}
+
+.song-sheet.paperi .sheet-key {
+  color: #444;
+}
+
+.song-sheet.paperi .annot-text-body.boxed {
+  background: #fff;
+}
+
 @media print {
   /*
    * Tulostetaan vain nuottilehti. Kaikki piiloon ja lehti takaisin näkyviin:

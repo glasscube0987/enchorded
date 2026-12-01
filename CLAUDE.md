@@ -311,6 +311,23 @@ tallennetaan kerran pudotettaessa ja kohde annetaan tunnuksena
 (`moveSongBefore`), koska setissä voi olla näkymättömiä tunnuksia.
 Näppäimistöllä kahva siirtää askeleen kerrallaan.
 
+**PDF tehdään itse eikä selaimen tulostuksella** (`lib/pdf/`). Asennetussa
+iPhone-sovelluksessa `window.print()` ei avautunut lainkaan, eikä
+natiivikuoressa sitä ole. «Vie PDF» kloonaa editorin piilotetun lehden ruudun
+ulkopuolelle paperin väreihin (`.song-sheet.paperi`), mittaa sen tekstit ja
+SVG-polut ja kirjoittaa ne PDF:ksi; tulos menee jakovalikkoon (`shareBlob`),
+varana lataus. Kolme sääntöä:
+
+- **Piilotettua lehteä ei mitata**, vaan kloonia joka on ladottu näkyviin.
+- **Klooni ladotaan lehden omalla kirjasinkoolla** ja skaalataan sivulle
+  kokonaisena, koska merkintöjen vedot on laskettu lehden em-koosta.
+- **Vakiokirjasimet** (Courier, Helvetica, WinAnsi): Courierin merkki on 0,6 em
+  kuten lehden kirjasimella, joten soinnut pysyvät sarakkeissaan. Latauksen
+  tiedostonimestä poistetaan ääkköset (`asciiNimi`), koska Chromium hylkäsi ne.
+
+Kirjoittaja, polkumuunnin ja sivutus ovat puhtaita ja yksikkötestattuja;
+selaimen mittaus on vain `songPdf.ts`:ssä.
+
 **Versiot.** `DB_VERSION` (`lib/db.ts`) ja `BUNDLE_VERSION`
 (`lib/sync/exportFile.ts`) nousevat erikseen. `importLibrary` hyväksyy myös
 vanhemman paketin: käyttäjillä on oikeita varmuuskopioita, eivätkä ne saa

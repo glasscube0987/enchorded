@@ -28,6 +28,7 @@ const en = {
   'fail.save': 'Saving failed — your latest change is not stored on this device.',
   'fail.delete': 'Deleting failed — the item may come back.',
   'fail.read': 'Stored data could not be read.',
+  'fail.pdf': 'Creating the PDF failed.',
 
   'crash.title': 'Something went wrong',
   'crash.text':
@@ -347,6 +348,7 @@ const fi: Record<Key, string> = {
   'fail.save': 'Tallennus epäonnistui — viimeisin muutos ei ole tallessa tässä laitteessa.',
   'fail.delete': 'Poisto epäonnistui — kohde voi palata näkyviin.',
   'fail.read': 'Tallennettua tietoa ei voitu lukea.',
+  'fail.pdf': 'PDF:n tekeminen epäonnistui.',
 
   'crash.title': 'Jokin meni vikaan',
   'crash.text':
