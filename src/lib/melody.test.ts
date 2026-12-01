@@ -217,3 +217,53 @@ describe('teksti ja muokkaus', () => {
     expect(removeNote(m, 0).notes).toEqual([n(62)]);
   });
 });
+
+describe('melodian soinnut', () => {
+  /** Sointumerkit nuottikuvittain kirjaston jäsentämänä (null = ei sointua). */
+  function soinnut(abc: string): (string | null)[] {
+    const [tune] = abcjs.parseOnly(abc);
+    const rivit = (tune as unknown as { lines: { staff: { voices: { el_type: string; chord?: { name: string }[] }[][] }[] }[] }).lines;
+    return rivit.flatMap((r) =>
+      r.staff[0].voices[0].filter((e) => e.el_type === 'note').map((e) => e.chord?.[0]?.name ?? null),
+    );
+  }
+
+  it('sointu piirtyy nuottinsa ylle', () => {
+    const m = melodia([n(69), { midi: 72, len: 4, chord: 'Am' }, n(76), n(null, 4)]);
+    expect(soinnut(melodyToAbc(m, 'Am').abc)).toEqual([null, 'Am', null, null]);
+  });
+
+  /* Sointu kuuluu nuottiin eikä kohtaan, kuten tekstissä ankkuroitu sointu. */
+  it('sointu seuraa nuottiaan kun eteen lisätään nuotti', () => {
+    const m = melodia([n(69), { midi: 72, len: 4, chord: 'F' }]);
+    const lisatty = insertNote(m, 0, n(64));
+    expect(soinnut(melodyToAbc(lisatty, 'C').abc)).toEqual([null, null, 'F']);
+  });
+
+  it('tahdin yli sidotun nuotin sointu vain ensimmäisen kuvan ylle', () => {
+    const m = melodia([n(60, 12), { midi: 62, len: 8, chord: 'G' }]);
+    expect(soinnut(melodyToAbc(m, 'C').abc)).toEqual([null, 'G', null]);
+  });
+
+  it('tauon sointu ja lainausmerkin siivous', () => {
+    const m = melodia([{ midi: null, len: 4, chord: 'N.C."' }]);
+    expect(soinnut(melodyToAbc(m, 'C').abc)).toEqual(['N.C.']);
+  });
+
+  it('soinnut transponoituvat ja noudattavat merkintätapaa', () => {
+    const m = melodia([{ midi: 69, len: 4, chord: 'Am' }, { midi: 67, len: 4, chord: 'G7' }]);
+    expect(transposeMelody(m, 2).notes.map((x) => x.chord)).toEqual(['Bm', 'A7']);
+    expect(transposeMelody(m, 1, 'flat').notes.map((x) => x.chord)).toEqual(['Bbm', 'Ab7']);
+    expect(transposeMelody(m, 4, undefined, 'H').notes.map((x) => x.chord)).toEqual(['C#m', 'H7']);
+    // Pelkkä kirjoitusasun vaihto ei siirrä korkeuksia.
+    expect(transposeMelody(transposeMelody(m, 1), 0, 'flat').notes.map((x) => [x.midi, x.chord])).toEqual([
+      [70, 'Bbm'],
+      [68, 'Ab7'],
+    ]);
+  });
+
+  it('varapiirto näyttää soinnut', () => {
+    const m = melodia([{ midi: 69, len: 4, chord: 'Am' }, n(72)]);
+    expect(melodyText(m, 'Am')).toBe('[Am]A C');
+  });
+});

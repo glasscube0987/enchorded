@@ -141,6 +141,27 @@ test('tauon jälkeen korostus osuu oikeaan tabin numeroon', async ({ page }) => 
   await expect(korostettu).toHaveText('0');
 });
 
+test('sointu asetetaan valitulle nuotille ja kulkee transponoinnissa', async ({ page }) => {
+  await avaaLaulu(page, melodiaLaulu());
+  await page.locator('.melody-row').click();
+  const lakana = page.getByRole('dialog', { name: 'Melody' });
+  await expect(lakana.locator('.melody-edit-staff svg')).toBeVisible();
+
+  await napautaNuottia(page, 1);
+  // Laulun omat soinnut ovat pikavalintoina.
+  await lakana.getByRole('button', { name: 'C', exact: true }).click();
+  await expect(lakana.locator('.melody-edit-staff .abcjs-chord')).toHaveText('C');
+  await lakana.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect.poll(async () => (await melodia(page)).notes[1].chord).toBe('C');
+
+  await page.getByRole('button', { name: 'Up a semitone' }).click();
+  await expect.poll(async () => (await melodia(page)).notes[1].chord).toBe('C#');
+
+  await page.getByRole('button', { name: 'Live', exact: true }).click();
+  // Kirjasto piirtää ristin nuottikuvan merkkinä.
+  await expect(page.locator('.live .sheet-melody .abcjs-chord')).toHaveText('C♯');
+});
+
 test('poisto ilman valintaa poistaa viimeisen, valittuna valitun', async ({ page }) => {
   await avaaLaulu(page, melodiaLaulu());
   await page.locator('.melody-row').click();

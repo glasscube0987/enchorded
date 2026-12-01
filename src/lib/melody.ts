@@ -9,8 +9,8 @@
  * ABC on vain piirtäjän syöte. Kirjastoa (abcjs) ei tuoda tänne: tämä moduuli
  * on puhdas ja testataan ilman selainta, ja piirto asuu `abcRender.ts`:ssä.
  */
-import { keyAccidental, parseChord } from './chords';
-import type { Notation } from './chords';
+import { keyAccidental, parseChord, transposeChord } from './chords';
+import type { Accidental, Notation } from './chords';
 import type { Melody, MelodyNote } from './types';
 
 export const METERS = ['4/4', '3/4', '2/4', '6/8'] as const;
@@ -145,6 +145,8 @@ interface Pala {
   sidos: boolean;
   /** Alkukohta tahdissa. */
   kohta: number;
+  /** Nuotin ensimmäinen pala: sointumerkki kirjoitetaan vain sen ylle. */
+  ensimmainen: boolean;
 }
 
 interface Tahti {
@@ -179,6 +181,7 @@ export function tahdit(m: Melody): Tahti[] {
       nykyinen.alkaaKertaus = true;
     }
     let jaljella = Math.max(1, Math.round(nuotti.len));
+    let ensimmainen = true;
     while (jaljella > 0) {
       if (kohta === pituus) vaihda();
       const mahtuu = Math.min(jaljella, pituus - kohta);
@@ -191,7 +194,9 @@ export function tahdit(m: Melody): Tahti[] {
           pituus: kuva,
           sidos: nuotti.midi !== null && !viimeinen,
           kohta,
+          ensimmainen,
         });
+        ensimmainen = false;
         kohta += kuva;
       });
       jaljella -= mahtuu;
@@ -271,6 +276,9 @@ export function melodyToAbc(
         Math.floor(edellinen.kohta / isku) === Math.floor(pala.kohta / isku);
       if (edellinen !== null && !palkitaan) runko += ' ';
       const alku = otsikko.length + runko.length;
+      // Sointumerkki nuotin ensimmäisen palan ylle; lainausmerkki päättäisi sen kesken.
+      const sointu = pala.ensimmainen ? m.notes[pala.nuotti]?.chord?.replace(/"/g, '').trim() : '';
+      if (sointu) runko += `"${sointu}"`;
       if (pala.midi === null) {
         runko += 'z' + abcPituus(pala.pituus);
       } else {
@@ -323,7 +331,11 @@ export function melodyText(m: Melody, songKey: string, notation: Notation = 'B')
     .map((tahti) =>
       tahti.palat
         .filter((pala, i, palat) => i === 0 || palat[i - 1].nuotti !== pala.nuotti || !palat[i - 1].sidos)
-        .map((pala) => (pala.midi === null ? '–' : savelNimi(pala.midi, songKey, notation)))
+        .map((pala) => {
+          const nimi = pala.midi === null ? '–' : savelNimi(pala.midi, songKey, notation);
+          const sointu = pala.ensimmainen ? m.notes[pala.nuotti]?.chord : undefined;
+          return sointu ? `[${sointu}]${nimi}` : nimi;
+        })
         .join(' '),
     )
     .join(' | ');
@@ -346,14 +358,32 @@ export function melodyBarsPerLine(cols: number): number {
 
 /* --- Muokkaus: puhtaita funktioita, kuten songOps. --- */
 
-export function transposeMelody(m: Melody, semitones: number): Melody {
-  if (!semitones) return m;
+/**
+ * Transponoi melodian: korkeudet siirtyvät, ja soinnut kulkevat saman
+ * `transposeChord`in kautta kuin laulun muutkin soinnut (`prefer`,
+ * merkintätapa). Ilman siirtoa ja etumerkkitoivetta melodia palautuu sellaisenaan.
+ */
+export function transposeMelody(
+  m: Melody,
+  semitones: number,
+  prefer?: Accidental,
+  notation: Notation = 'B',
+): Melody {
+  if (!semitones && !prefer) return m;
   return {
     ...m,
-    notes: m.notes.map((n) =>
-      n.midi === null ? n : { ...n, midi: Math.max(0, Math.min(127, n.midi + semitones)) },
-    ),
+    notes: m.notes.map((n) => {
+      const midi = n.midi === null ? null : Math.max(0, Math.min(127, n.midi + semitones));
+      return n.chord !== undefined
+        ? { ...n, midi, chord: transposeChord(n.chord, semitones, prefer, notation) }
+        : { ...n, midi };
+    }),
   };
+}
+
+/** Melodian soinnut esiintymisjärjestyksessä (laulun sointujen pikavalinnat). */
+export function melodyChords(m: Melody): string[] {
+  return m.notes.flatMap((n) => (n.chord ? [n.chord] : []));
 }
 
 export function insertNote(m: Melody, at: number, note: MelodyNote): Melody {
@@ -405,7 +435,8 @@ export function isMelody(value: unknown): value is Melody {
         typeof n === 'object' &&
         (n.midi === null || typeof n.midi === 'number') &&
         typeof n.len === 'number' &&
-        n.len > 0,
+        n.len > 0 &&
+        (n.chord === undefined || typeof n.chord === 'string'),
     )
   );
 }

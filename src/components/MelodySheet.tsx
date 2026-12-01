@@ -19,6 +19,8 @@ import { useDialog } from './useDialog';
 interface Props {
   melody: Melody;
   songKey: string;
+  /** Laulun soinnut pikavalintoina valitun nuotin sointua varten. */
+  suggestions?: string[];
   onSave: (melody: Melody) => void;
   onClose: () => void;
 }
@@ -65,7 +67,7 @@ const OKTAAVIT = [2, 3, 4, 5];
  * lisää nuotin loppuun; valittuna se vaihtaa valitun korkeuden, ja kesto
  * vaihtaa valitun keston.
  */
-export default function MelodySheet({ melody: alku, songKey, onSave, onClose }: Props) {
+export default function MelodySheet({ melody: alku, songKey, suggestions = [], onSave, onClose }: Props) {
   const t = useT();
   const notation = loadNotation();
   const dialogi = useRef<HTMLFormElement>(null);
@@ -134,6 +136,17 @@ export default function MelodySheet({ melody: alku, songKey, onSave, onClose }: 
     if (valittu !== null) {
       setM((nyt) => replaceNote(nyt, valittu, { len: pisteella && len > 1 ? len * 1.5 : len }));
     }
+  }
+
+  function asetaSointu(sointu: string) {
+    if (valittu === null) return;
+    setM((nyt) => {
+      const nuotti = nyt.notes[valittu];
+      if (!nuotti) return nyt;
+      const { chord: _pois, ...muut } = nuotti;
+      const uusi = sointu.trim() ? { ...muut, chord: sointu.trim() } : muut;
+      return { ...nyt, notes: nyt.notes.map((n, i) => (i === valittu ? uusi : n)) };
+    });
   }
 
   function poista() {
@@ -284,6 +297,46 @@ export default function MelodySheet({ melody: alku, songKey, onSave, onClose }: 
             ))}
           </div>
         </div>
+
+        {/* Sointu valitulle nuotille: se kuuluu nuottiin ja pysyy siinä, vaikka
+            eteen lisättäisiin nuotteja. Rivi on koskettimiston alla, jottei
+            valinta työnnä koskettimia ruudun alle. */}
+        {valittuNuotti && valittu !== null && (
+          <div className="field">
+            <label htmlFor="melody-chord">{t('melody.chord')}</label>
+            <div className="chip-row notation melody-chords">
+              <button
+                type="button"
+                aria-label={t('melody.chordRemove')}
+                aria-pressed={!valittuNuotti.chord}
+                className={!valittuNuotti.chord ? 'primary' : ''}
+                onClick={() => asetaSointu('')}
+              >
+                —
+              </button>
+              {(suggestions.length ? suggestions : ['C', 'G', 'Am', 'F', 'D', 'Em']).map((sointu) => (
+                <button
+                  type="button"
+                  key={sointu}
+                  aria-pressed={valittuNuotti.chord === sointu}
+                  className={valittuNuotti.chord === sointu ? 'primary' : ''}
+                  onClick={() => asetaSointu(sointu)}
+                >
+                  {sointu}
+                </button>
+              ))}
+            </div>
+            <input
+              id="melody-chord"
+              value={valittuNuotti.chord ?? ''}
+              onChange={(e) => asetaSointu(e.target.value)}
+              placeholder={t('melody.chordPlaceholder')}
+              autoCapitalize="off"
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </div>
+        )}
 
         <div className="field">
           <label>{t('melody.meter')}</label>

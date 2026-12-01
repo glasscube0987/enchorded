@@ -77,6 +77,12 @@ export interface MelodyNote {
    * kuten sointuriveillä.
    */
   repeat?: 'start' | 'end' | 'both';
+  /**
+   * Sointumerkki nuotin yllä. Kuuluu nuottiin, ei kohtaan: kun eteen lisätään
+   * tai sieltä poistetaan nuotteja, sointu pysyy samassa sävelessä – sama
+   * ajatus kuin tekstin ankkuroidulla soinnulla. Voi olla myös tauolla.
+   */
+  chord?: string;
 }
 
 export interface Melody {

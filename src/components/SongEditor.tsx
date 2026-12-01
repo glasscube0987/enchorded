@@ -51,7 +51,7 @@ import ImportSheet from './ImportSheet';
 import LineEditor from './LineEditor';
 import BarSheet from './BarSheet';
 import MelodySheet from './MelodySheet';
-import { newMelody } from '../lib/melody';
+import { melodyChords, newMelody } from '../lib/melody';
 import LineSheet from './LineSheet';
 import RecordingsPanel from './RecordingsPanel';
 import TagSheet from './TagSheet';
@@ -168,6 +168,10 @@ export default function SongEditor({
       }
       for (const chord of line.chords) {
         if (!seen.includes(chord.symbol)) seen.push(chord.symbol);
+      }
+      // Melodian soinnut samoin: intron soinnut ovat usein laulun soinnut.
+      for (const symbol of line.melody ? melodyChords(line.melody) : []) {
+        if (!seen.includes(symbol)) seen.push(symbol);
       }
     }
     return seen.slice(0, 10);
@@ -626,6 +630,7 @@ export default function SongEditor({
         <MelodySheet
           melody={melodyTarget.melody}
           songKey={song.songKey}
+          suggestions={usedChords}
           onSave={(melody) => {
             onChange(setLineMelody(song, melodyTarget.id, melody));
             setMelodyTargetId(null);

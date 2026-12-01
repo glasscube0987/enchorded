@@ -293,9 +293,23 @@ olivat ensin väärin:
   kirjastolle kahdesti (kosketus ja selaimen hiiritapahtumat), ja vaihto
   kumosi valinnan heti – vain kosketuksella, hiirellä kaikki näytti toimivan.
 
+**Melodian sointu kuuluu nuottiin** (`MelodyNote.chord`), ei kohtaan tai
+tahtiin: nuottien lisäys ja poisto eivät irrota sitä, kuten tekstin
+ankkuroitu sointu. Se transponoituu samalla `transposeChord`illa kuin muut
+soinnut ja on laulun sointujen pikavalinnoissa. Kirjasto piirtää ristin
+merkkinä ♯.
+
 **Melodiaa syötetään koskettimella, ei kirjaimilla.** Kirjoittaminen ABC:llä
 oli puhelimella kömpelöä, ja korkeuden napauttaminen viivastolta osuisi
 millimetrien päässä oleviin viivoihin. Viivasto vain valitsee.
+
+**Settilistan järjestys raahataan kahvasta** (`useRaahaus`,
+`lib/dragOrder.ts`). Ele alkaa kahvasta eikä kortista, koska kortilla on jo
+vaakaveto (poisto) ja pystyvieritys. Rivit mitataan kerran raahauksen
+alussa ja väistävät `transform`illa, joka ei muuta asettelua; muutos
+tallennetaan kerran pudotettaessa ja kohde annetaan tunnuksena
+(`moveSongBefore`), koska setissä voi olla näkymättömiä tunnuksia.
+Näppäimistöllä kahva siirtää askeleen kerrallaan.
 
 **Versiot.** `DB_VERSION` (`lib/db.ts`) ja `BUNDLE_VERSION`
 (`lib/sync/exportFile.ts`) nousevat erikseen. `importLibrary` hyväksyy myös

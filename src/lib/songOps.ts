@@ -451,7 +451,8 @@ export function transposeSong(
       })),
       ...(line.bars ? { bars: line.bars.map((b) => transposeBar(b, semitones, prefer, notation)) } : {}),
       // Melodia on sävelkorkeuksia: kirjoitusasu seuraa sävellajia piirrettäessä.
-      ...(line.melody ? { melody: transposeMelody(line.melody, semitones) } : {}),
+      // Sen soinnut transponoituvat kuten muutkin.
+      ...(line.melody ? { melody: transposeMelody(line.melody, semitones, prefer, notation) } : {}),
     })),
   });
 }
@@ -464,6 +465,7 @@ export function respellSong(song: Song, prefer: Accidental, notation: Notation =
     lines: song.lines.map((line) => ({
       ...line,
       chords: line.chords.map((c) => ({ ...c, symbol: respellChord(c.symbol, prefer, notation) })),
+      ...(line.melody ? { melody: transposeMelody(line.melody, 0, prefer, notation) } : {}),
       ...(line.bars ? { bars: line.bars.map((b) => transposeBar(b, 0, prefer, notation)) } : {}),
     })),
   });

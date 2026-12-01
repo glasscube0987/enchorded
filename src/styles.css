@@ -1418,6 +1418,13 @@ button.small {
   outline: none;
 }
 
+/* Melodian sointumerkit ovat musiikkia: korostusväri kuten lehden soinnut. */
+.melody-staff .abcjs-chord,
+.melody-edit-staff .abcjs-chord {
+  fill: var(--accent);
+  font-weight: 700;
+}
+
 .melody-edit-staff .valittu {
   fill: var(--accent);
   stroke: var(--accent);
@@ -2516,6 +2523,10 @@ textarea.annot-text-body {
   .song-sheet .melody-staff,
   .song-sheet .melody-text {
     color: #000;
+  }
+
+  .song-sheet .melody-staff .abcjs-chord {
+    fill: #000;
   }
 
   .song-sheet .sheet-key {
