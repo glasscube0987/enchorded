@@ -41,7 +41,8 @@ async function viePdf(page: Page): Promise<{ nimi: string; sisalto: string }> {
   await page.getByRole('button', { name: 'Export PDF' }).click();
   const tiedosto = await lataus;
   const polku = await tiedosto.path();
-  return { nimi: tiedosto.suggestedFilename(), sisalto: readFileSync(polku!, 'latin1') };
+  // WebKit korvaa latauksen nimessä välilyönnit alaviivoilla; nimi on muuten sama.
+  return { nimi: tiedosto.suggestedFilename().replace(/_/g, ' '), sisalto: readFileSync(polku!, 'latin1') };
 }
 
 const melodia = {
