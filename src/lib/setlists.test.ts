@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addSongs,
   moveSong,
+  moveSongBefore,
   newSetlist,
   removeSong,
   renameSetlist,
@@ -68,6 +69,32 @@ describe('moveSong', () => {
   it('siirto alas on siirron ylös käänteisoperaatio', () => {
     const alas = moveSong(setti(['a', 'b', 'c']), 'a', 1);
     expect(moveSong(alas, 'a', -1).songIds).toEqual(['a', 'b', 'c']);
+  });
+});
+
+describe('moveSongBefore', () => {
+  it('siirtää laulun alkuun, keskelle ja loppuun', () => {
+    expect(moveSongBefore(setti(['a', 'b', 'c', 'd']), 'd', 'a').songIds).toEqual(['d', 'a', 'b', 'c']);
+    expect(moveSongBefore(setti(['a', 'b', 'c', 'd']), 'a', 'c').songIds).toEqual(['b', 'a', 'c', 'd']);
+    expect(moveSongBefore(setti(['a', 'b', 'c', 'd']), 'a', null).songIds).toEqual(['b', 'c', 'd', 'a']);
+  });
+
+  it('paikalleen pudotus ei muuta settiä eikä sen aikaleimaa', () => {
+    const lahto = setti(['a', 'b', 'c']);
+    expect(moveSongBefore(lahto, 'b', 'c')).toBe(lahto);
+    expect(moveSongBefore(lahto, 'b', 'b')).toBe(lahto);
+  });
+
+  it('tuntematon laulu tai kohde ei muuta settiä', () => {
+    const lahto = setti(['a', 'b']);
+    expect(moveSongBefore(lahto, 'x', 'a')).toBe(lahto);
+    expect(moveSongBefore(lahto, 'a', 'x')).toBe(lahto);
+  });
+
+  /* Näkymättömät tunnukset (laulua ei ole tuotu) pysyvät paikallaan suhteessa
+     muihin: kohde annetaan tunnuksena eikä näytön järjestysnumerona. */
+  it('kohde tunnuksena toimii myös kun setissä on näkymättömiä tunnuksia', () => {
+    expect(moveSongBefore(setti(['a', 'puuttuu', 'b', 'c']), 'c', 'b').songIds).toEqual(['a', 'puuttuu', 'c', 'b']);
   });
 });
 

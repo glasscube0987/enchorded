@@ -848,18 +848,40 @@ button.small {
   min-width: 0;
 }
 
-.song-order {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
+/* Raahauskahva: selain ei saa aloittaa vieritystä sen päältä, eikä pitkä
+   painallus saa valita tekstiä. */
+.drag-handle.icon-button.small {
   flex: 0 0 auto;
+  align-self: center;
+  width: 40px;
+  height: 44px;
+  min-height: 44px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
 }
 
-.song-order .icon-button.small {
-  width: 34px;
-  height: 30px;
-  min-height: 30px;
+.song-row.vaistaa {
+  transition: transform 0.15s ease;
+}
+
+/* Raahattava rivi nousee muiden päälle ja seuraa sormea viiveettä. */
+.song-row.raahataan {
+  position: relative;
+  z-index: 2;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  cursor: grabbing;
+}
+
+.song-row.raahataan .swipe-content {
+  background: var(--surface);
+}
+
+.song-row.raahataan .drag-handle {
+  cursor: grabbing;
+  color: var(--accent);
 }
 
 /* Järjestysnumero kertoo esityksen kulun yhdellä silmäyksellä. */

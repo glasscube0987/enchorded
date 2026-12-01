@@ -45,6 +45,24 @@ export function moveSong(list: Setlist, songId: string, direction: -1 | 1): Setl
 }
 
 /**
+ * Siirtää laulun toisen laulun eteen, tai `null`illa setin loppuun.
+ *
+ * Raahaus pudottaa laulun minne tahansa, joten yksi askel ei riitä. Kohde
+ * annetaan tunnuksena eikä näytön järjestysnumerona: setissä voi olla
+ * tunnuksia joiden laulua ei ole (`setlistSongs` ohittaa ne), ja näytön
+ * numero osoittaisi silloin väärään kohtaan.
+ */
+export function moveSongBefore(list: Setlist, songId: string, beforeId: string | null): Setlist {
+  if (!list.songIds.includes(songId) || songId === beforeId) return list;
+  const muut = list.songIds.filter((id) => id !== songId);
+  const kohta = beforeId === null ? muut.length : muut.indexOf(beforeId);
+  if (kohta === -1) return list;
+  const songIds = [...muut.slice(0, kohta), songId, ...muut.slice(kohta)];
+  if (songIds.every((id, i) => id === list.songIds[i])) return list;
+  return touch({ ...list, songIds });
+}
+
+/**
  * Setin laulut sen omassa järjestyksessä.
  *
  * Tuntematon tunnus ohitetaan: laulun poisto siivoaa viittaukset, mutta

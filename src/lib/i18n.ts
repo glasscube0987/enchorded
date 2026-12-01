@@ -240,8 +240,8 @@ const en = {
   'sort.za': 'Z–A',
   'set.removeSong': 'Remove {title} from the set',
   'set.removeAction': 'Remove',
-  'set.moveUp': 'Move {title} up',
-  'set.moveDown': 'Move {title} down',
+  'set.dragHandle': 'Move {title}',
+  'set.dragHint': 'Drag to reorder, or use the arrow keys.',
   'set.playLive': 'Live',
   'set.count': '{count} songs',
 
@@ -559,8 +559,8 @@ const fi: Record<Key, string> = {
   'sort.za': 'Ö–A',
   'set.removeSong': 'Poista {title} setistä',
   'set.removeAction': 'Poista',
-  'set.moveUp': 'Siirrä {title} ylös',
-  'set.moveDown': 'Siirrä {title} alas',
+  'set.dragHandle': 'Siirrä laulua {title}',
+  'set.dragHint': 'Raahaa järjestykseen, tai käytä nuolinäppäimiä.',
   'set.playLive': 'Live',
   'set.count': '{count} laulua',
 

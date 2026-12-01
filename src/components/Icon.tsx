@@ -28,7 +28,8 @@ export type IconName =
   | 'check'
   | 'mic'
   | 'filter'
-  | 'more';
+  | 'more'
+  | 'grip';
 
 interface Props {
   name: IconName;
@@ -68,6 +69,7 @@ const PATHS: Record<IconName, string> = {
      hakukentän vieressä sana veisi tilan joka kuuluu haulle. */
   filter: 'M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1M15 5v4M9 10v4M17 15v4',
   more: '',
+  grip: '',
   play: '',
   pause: '',
 };
@@ -101,6 +103,17 @@ export default function Icon({ name, size = 22 }: Props) {
           <circle cx="12" cy="5.5" r="1.6" fill="currentColor" stroke="none" />
           <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" />
           <circle cx="12" cy="18.5" r="1.6" fill="currentColor" stroke="none" />
+        </>
+      )}
+      {/* Kuusi pistettä kahdessa sarakkeessa: tartu ja raahaa. */}
+      {name === 'grip' && (
+        <>
+          {[6, 12, 18].map((y) => (
+            <g key={y}>
+              <circle cx="9" cy={y} r="1.5" fill="currentColor" stroke="none" />
+              <circle cx="15" cy={y} r="1.5" fill="currentColor" stroke="none" />
+            </g>
+          ))}
         </>
       )}
       {name === 'settings' && (

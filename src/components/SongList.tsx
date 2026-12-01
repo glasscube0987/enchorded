@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { formatDate, useI18n } from '../lib/i18n';
 import type { Setlist, Song } from '../lib/types';
-import { addSongs, moveSong, newSetlist, removeSong, renameSetlist, setlistSongs } from '../lib/setlists';
+import { addSongs, moveSong, moveSongBefore, newSetlist, removeSong, renameSetlist, setlistSongs } from '../lib/setlists';
 import { loadSortOrder, SORT_ORDERS, sortSongs, storeSortOrder } from '../lib/sortSongs';
 import { searchSongs } from '../lib/searchSongs';
 import { allTags, filterByTags, sameTag } from '../lib/tags';
@@ -20,6 +20,7 @@ import {
 } from '../lib/sync/exportFile';
 import type { ImportResult } from '../lib/importText';
 import CloudSheet from './CloudSheet';
+import { useRaahaus } from './useRaahaus';
 import { preloadIfNeeded } from '../lib/abcRender';
 import ConfirmSheet from './ConfirmSheet';
 import Icon from './Icon';
@@ -174,6 +175,14 @@ export default function SongList({
         query,
         t('app.untitled'),
       );
+
+  const lista = useRef<HTMLDivElement>(null);
+  const raahaus = useRaahaus(lista, (lahto, kohde) => {
+    if (!setlist) return;
+    const ids = naytetyt.map((m) => m.song.id);
+    const muut = ids.filter((_, k) => k !== lahto);
+    onSetlistChange(moveSongBefore(setlist, ids[lahto], muut[kohde] ?? null));
+  });
 
   function vaihdaTagi(tag: string) {
     setValitutTagit((prev) =>
@@ -401,7 +410,7 @@ export default function SongList({
         {/* Rivit yhdessä laatikossa eivätkä näkymän väleillä: hiusviivoin
             erotettu lista luetaan yhtenä kokonaisuutena, ja näkymän välistys
             olisi irrottanut rivit toisistaan kuin erilliset kortit. */}
-        <div className="song-list">
+        <div className="song-list" ref={lista}>
           {naytetyt.map(({ song, snippet }, i) => {
             const kortti = (
               <button className="song-card" onClick={() => onOpen(song.id)}>
@@ -448,9 +457,13 @@ export default function SongList({
                puhelimella liian helppo osua vahingossa. Vain setissä – «Kaikki
                laulut» -näkymässä sama ele hävittäisi laulun kokonaan. */
             return (
-              <div className="song-row" key={song.id}>
-                {/* Liu'utus koskee vain korttia: jos koko rivi liukuisi, ▲▼
-                    siirtyisivät sen mukana keskelle ruutua. */}
+              <div
+                className={raahaus.raahattava === i ? 'song-row raahataan' : raahaus.raahattava !== null ? 'song-row vaistaa' : 'song-row'}
+                key={song.id}
+                style={raahaus.tyyli(i)}
+              >
+                {/* Liu'utus koskee vain korttia: jos koko rivi liukuisi, kahva
+                    siirtyisi sen mukana keskelle ruutua. */}
                 <SwipeRow
                   open={avoinId === song.id}
                   onOpenChange={(auki) => setAvoinId(auki ? song.id : null)}
@@ -460,24 +473,23 @@ export default function SongList({
                 >
                   {kortti}
                 </SwipeRow>
-                <div className="song-order">
-                  <button
-                    className="icon-button small"
-                    disabled={i === 0}
-                    aria-label={t('set.moveUp', { title: song.title || t('app.untitled') })}
-                    onClick={() => onSetlistChange(moveSong(setlist, song.id, -1))}
-                  >
-                    <Icon name="chevronUp" size={18} />
-                  </button>
-                  <button
-                    className="icon-button small"
-                    disabled={i === naytetyt.length - 1}
-                    aria-label={t('set.moveDown', { title: song.title || t('app.untitled') })}
-                    onClick={() => onSetlistChange(moveSong(setlist, song.id, 1))}
-                  >
-                    <Icon name="chevronDown" size={18} />
-                  </button>
-                </div>
+                {/* Kahva nuolten tilalle: laulun vieminen pitkän setin toiseen
+                    päähän vaati nuolilla kymmeniä napautuksia. Näppäimistöllä
+                    kahva siirtää askeleen kerrallaan kuten nuolet ennen. */}
+                <button
+                  type="button"
+                  className="drag-handle icon-button small"
+                  aria-label={t('set.dragHandle', { title: song.title || t('app.untitled') })}
+                  title={t('set.dragHint')}
+                  {...raahaus.kahva(i)}
+                  onKeyDown={(e) => {
+                    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+                    e.preventDefault();
+                    onSetlistChange(moveSong(setlist, song.id, e.key === 'ArrowUp' ? -1 : 1));
+                  }}
+                >
+                  <Icon name="grip" size={20} />
+                </button>
               </div>
             );
           })}

@@ -5,6 +5,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { avaaMonta, lisaaLauluja, luoSetti, vahvista } from './apu';
+import { DB_VERSION } from '../src/lib/db';
 
 const BIISIT = ['Ensimmäinen', 'Toinen', 'Kolmas'];
 
@@ -79,25 +80,107 @@ test('kaikki laulut näkyy aina, myös setin ulkopuoliset', async ({ page }) => 
   expect(await nimet(page)).toEqual(BIISIT);
 });
 
-test('setin järjestystä voi muuttaa', async ({ page }) => {
+/** Setin järjestys kannasta nimiksi muutettuna: näkymästä ei näe, tallentuiko siirto. */
+function tallennettuJarjestys(page: Page): Promise<string[]> {
+  return page.evaluate(
+    (versio) =>
+      new Promise<string[]>((resolve, reject) => {
+        const req = indexedDB.open('sanoittaja', versio);
+        req.onsuccess = () => {
+          const tx = req.result.transaction(['setlists', 'songs']);
+          const setit = tx.objectStore('setlists').getAll();
+          const laulut = tx.objectStore('songs').getAll();
+          tx.oncomplete = () => {
+            const nimi = new Map(laulut.result.map((s: { id: string; title: string }) => [s.id, s.title]));
+            resolve((setit.result[0]?.songIds ?? []).map((id: string) => nimi.get(id) ?? id));
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+        req.onerror = () => reject(req.error);
+      }),
+    DB_VERSION,
+  );
+}
+
+/**
+ * Raahaa laulun kahvasta toisen laulun yläpuolelle.
+ *
+ * Hiirellä Playwrightin omat tapahtumat; kosketus syntetisoidaan
+ * `pointerType`-arvoineen ja yksi tapahtuma kerrallaan, kuten liu'utuksessa.
+ */
+async function raahaa(page: Page, nimi: string, kohde: string, tapa: 'mouse' | 'touch') {
+  const kahva = page.getByRole('button', { name: `Move ${nimi}`, exact: true });
+  const k = (await kahva.boundingBox())!;
+  const r = (await page.locator('.song-row', { hasText: kohde }).boundingBox())!;
+  const [x0, y0] = [k.x + k.width / 2, k.y + k.height / 2];
+  const y1 = r.y + r.height * 0.2;
+  if (tapa === 'mouse') {
+    await page.mouse.move(x0, y0);
+    await page.mouse.down();
+    await page.mouse.move(x0, y1, { steps: 8 });
+    await page.mouse.up();
+    return;
+  }
+  const laheta = (tapahtuma: string, y: number) =>
+    kahva.evaluate(
+      (el, [nimi2, cx, cy]) => {
+        el.setPointerCapture = () => {};
+        el.dispatchEvent(
+          new PointerEvent(nimi2 as string, {
+            pointerId: 1,
+            pointerType: 'touch',
+            clientX: cx as number,
+            clientY: cy as number,
+            buttons: 1,
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      },
+      [tapahtuma, x0, y] as const,
+    );
+  await laheta('pointerdown', y0);
+  for (const osuus of [0.25, 0.5, 0.75, 1]) await laheta('pointermove', y0 + (y1 - y0) * osuus);
+  await laheta('pointerup', y1);
+}
+
+test('setin järjestystä voi muuttaa raahaamalla kahvasta hiirellä', async ({ page }) => {
   await avaaMonta(page, BIISIT);
   await luoSetti(page, 'Keikka');
   await lisaaLauluja(page, BIISIT);
 
-  await page.getByLabel('Move Kolmas up').click();
-  expect(await nimet(page)).toEqual(['Ensimmäinen', 'Kolmas', 'Toinen']);
-
-  await page.getByLabel('Move Ensimmäinen down').click();
-  expect(await nimet(page)).toEqual(['Kolmas', 'Ensimmäinen', 'Toinen']);
+  await raahaa(page, 'Kolmas', 'Ensimmäinen', 'mouse');
+  await expect.poll(() => nimet(page)).toEqual(['Kolmas', 'Ensimmäinen', 'Toinen']);
+  await expect.poll(() => tallennettuJarjestys(page)).toEqual(['Kolmas', 'Ensimmäinen', 'Toinen']);
+  // Raahaus ei avannut laulua.
+  await expect(page.locator('.song-list')).toBeVisible();
 });
 
-test('järjestystä ei voi siirtää setin reunojen yli', async ({ page }) => {
+test('setin järjestystä voi muuttaa raahaamalla sormella', async ({ page }) => {
   await avaaMonta(page, BIISIT);
   await luoSetti(page, 'Keikka');
   await lisaaLauluja(page, BIISIT);
 
-  await expect(page.getByLabel('Move Ensimmäinen up')).toBeDisabled();
-  await expect(page.getByLabel('Move Kolmas down')).toBeDisabled();
+  await raahaa(page, 'Ensimmäinen', 'Kolmas', 'touch');
+  // Kolmannen yläpuolelle pudotettu ensimmäinen on toinen.
+  await expect.poll(() => tallennettuJarjestys(page)).toEqual(['Toinen', 'Ensimmäinen', 'Kolmas']);
+});
+
+/* Nuolipainikkeet poistuivat, mutta näppäimistöllä siirto toimii yhä
+   askel kerrallaan kahvasta. */
+test('kahva siirtää näppäimistöllä askeleen kerrallaan eikä yli reunan', async ({ page }) => {
+  await avaaMonta(page, BIISIT);
+  await luoSetti(page, 'Keikka');
+  await lisaaLauluja(page, BIISIT);
+
+  const kahva = page.getByRole('button', { name: 'Move Kolmas', exact: true });
+  await kahva.focus();
+  await page.keyboard.press('ArrowUp');
+  await expect.poll(() => nimet(page)).toEqual(['Ensimmäinen', 'Kolmas', 'Toinen']);
+  // Kohdistus seuraa laulua, joten toinen painallus jatkaa samaa siirtoa.
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
+  await expect.poll(() => tallennettuJarjestys(page)).toEqual(['Kolmas', 'Ensimmäinen', 'Toinen']);
 });
 
 test('lyhyt liu\'utus paljastaa poistopainikkeen ja se poistaa vain setistä', async ({ page }) => {
