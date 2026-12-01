@@ -1357,6 +1357,12 @@ button.small {
   height: auto;
 }
 
+/* Kirjasto kohdistaa napautetun nuotin, ja selain piirsi sen ympärille
+   kehyksen valinnan korostuksen lisäksi. Valinta näkyy korostuksena. */
+.melody-edit-staff svg :focus {
+  outline: none;
+}
+
 .melody-edit-staff .valittu {
   fill: var(--accent);
   stroke: var(--accent);
