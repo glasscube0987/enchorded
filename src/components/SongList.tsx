@@ -20,6 +20,7 @@ import {
 } from '../lib/sync/exportFile';
 import type { ImportResult } from '../lib/importText';
 import CloudSheet from './CloudSheet';
+import { preloadIfNeeded } from '../lib/abcRender';
 import ConfirmSheet from './ConfirmSheet';
 import Icon from './Icon';
 import IdeaSheet from './IdeaSheet';
@@ -95,6 +96,11 @@ export default function SongList({
     window.addEventListener(BACKUP_EVENT, onBackup);
     return () => window.removeEventListener(BACKUP_EVENT, onBackup);
   }, []);
+
+  /* Nuottikirjasto haetaan taustalla heti kun kirjastossa on melodia: lavalla
+     ei välttämättä ole verkkoa, eikä melodia saa silloin jäädä sävelnimiksi. */
+  const onMelodia = songs.some((song) => song.lines.some((line) => line.melody));
+  useEffect(() => preloadIfNeeded(onMelodia), [onMelodia]);
 
   const errorText = (err: unknown) =>
     t('common.error', { message: err instanceof Error ? err.message : String(err) });

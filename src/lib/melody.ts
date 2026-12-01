@@ -216,7 +216,10 @@ export interface AbcOptions {
   barsPerLine?: number;
 }
 
-/** ABC-tekstin merkkiväli, joka kuuluu nuotille `nuotti`. */
+/**
+ * Yksi piirrettävä nuottikuva järjestyksessä: ABC-tekstin merkkiväli ja
+ * nuotti, jolle se kuuluu. Tahdin yli sidottu nuotti on useampi kuva.
+ */
 export interface AbcSpan {
   start: number;
   end: number;
@@ -227,9 +230,9 @@ export interface AbcSpan {
  * Melodia ABC-merkinnäksi laulun sävellajissa.
  *
  * Etumerkki kirjoitetaan vain kun se poikkeaa etumerkinnästä tai saman tahdin
- * aiemmasta merkistä samalla korkeudella – kuten paperilla. `spans` kertoo
- * mikä merkkiväli kuuluu millekin nuotille, jotta viivastolla napautettu
- * nuottikuva löytää nuottinsa.
+ * aiemmasta merkistä samalla korkeudella – kuten paperilla. `spans` on yksi
+ * alkio per piirretty nuottikuva samassa järjestyksessä kuin kirjasto ne
+ * piirtää, jotta viivastolla napautettu kuva löytää nuottinsa.
  */
 export function melodyToAbc(
   m: Melody,
@@ -299,12 +302,6 @@ export function melodyToAbc(
   });
 
   return { abc: otsikko + runko + '\n', spans };
-}
-
-/** Nuotti, jonka merkkiväliin ABC-kohta osuu, tai `null`. */
-export function nuottiKohdassa(spans: AbcSpan[], kohta: number): number | null {
-  const osuma = spans.find((s) => kohta >= s.start && kohta < s.end);
-  return osuma ? osuma.nuotti : null;
 }
 
 /** Sävelnimi tekstinä (varapiirto ja ruudunlukija). */

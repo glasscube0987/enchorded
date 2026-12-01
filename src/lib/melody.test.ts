@@ -6,7 +6,6 @@ import {
   melodyBarsPerLine,
   melodyText,
   melodyToAbc,
-  nuottiKohdassa,
   removeNote,
   savellaji,
   savelNimi,
@@ -165,14 +164,13 @@ describe('ABC kirjaston tulkitsemana', () => {
     expect(tulkinta(melodyToAbc(melodia([]), 'C').abc)).toEqual([]);
   });
 
-  it('merkkiväli löytää nuottinsa', () => {
-    const m = melodia([n(60), n(62, 20)]);
+  it('nuottikuvat järjestyksessä, sidottu nuotti useana kuvana', () => {
+    const m = melodia([n(60), n(null, 4), n(62, 20)]);
     const { abc, spans } = melodyToAbc(m, 'C');
-    const kohta = abc.indexOf('D12');
-    expect(nuottiKohdassa(spans, kohta)).toBe(1);
-    // Sidottu jatko tahdin yli kuuluu samalle nuotille.
-    expect(nuottiKohdassa(spans, abc.lastIndexOf('D'))).toBe(1);
-    expect(nuottiKohdassa(spans, 0)).toBeNull();
+    // Tahdin yli sidottu D on kaksi kuvaa samalle nuotille; tauko on oma kuvansa.
+    expect(spans.map((s) => s.nuotti)).toEqual([0, 1, 2, 2]);
+    expect(abc.slice(spans[2].start, spans[2].end)).toBe('D8-');
+    expect(abc.slice(spans[3].start, spans[3].end)).toBe('D12');
   });
 });
 

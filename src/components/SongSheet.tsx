@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { barRowOf } from '../lib/bars';
 import { useI18n } from '../lib/i18n';
 import { columnsThatFit, observeWidth } from '../lib/measure';
+import { melodyBarsPerLine } from '../lib/melody';
 import { chordLineText, meterGutter, repeatGutter, wrapBarLine } from '../lib/render';
 import type { BarSegment } from '../lib/render';
 import { getSections, sectionTitle } from '../lib/sections';
@@ -12,6 +13,7 @@ import { eraseWrapped, wrapLine } from '../lib/wrap';
 import type { Segment, TextSegment } from '../lib/wrap';
 import type { DrawTool, ErasePhase, TextTools } from './Annotations';
 import LineAnnotations, { taitosMitat } from './Annotations';
+import MelodyStaff from './MelodyStaff';
 
 /**
  * Pyyhkii yhtä vetoa pyyhkimen tämänhetkisellä liikkeellä. Palauttaa jäljelle
@@ -209,6 +211,23 @@ export default function SongSheet({
                 />
               );
 
+            if (line.melody) {
+              /* Melodia on yksi pala: taitos tapahtuu nuottikuvan sisällä
+                 tahtiviivoista, ja merkinnät liittyvät riviin kokonaisena. */
+              return (
+                <div className="sheet-line" data-line={line.id} key={line.id}>
+                  {otsikko}
+                  <div className="sheet-seg sheet-melody" data-seg>
+                    <MelodyStaff
+                      melody={line.melody}
+                      songKey={song.songKey}
+                      barsPerLine={melodyBarsPerLine(tila.cols)}
+                    />
+                  </div>
+                  {merkinnat([{ from: 0, shift: 0 }])}
+                </div>
+              );
+            }
             if (line.bars) {
               const palat = taitokset.tahdit.get(line.id) ?? [];
               return (

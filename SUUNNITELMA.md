@@ -7,7 +7,7 @@ järjestys, avoimet päätökset ja tiedossa oleva velka.
 Tavoite on oikea tuote keikkailevalle muusikolle ja lauluntekijälle: sointu- ja
 sanoituslaput, jotka toimivat lavalla, ja omat laulut, jotka pysyvät tallessa.
 
-Päivitetty 25.11.2026: erä 2 julkaistu; erän 3 visuaalinen järjestelmä (3a) tehty.
+Päivitetty 1.12.2026: erät 3a, 3b ja 4 (melodiat) tehty.
 
 ## Järjestys
 
@@ -17,7 +17,7 @@ Päivitetty 25.11.2026: erä 2 julkaistu; erän 3 visuaalinen järjestelmä (3a)
 | 2 | Live-tila keikkakuntoon | tehty |
 | 3a | Visuaalinen järjestelmä «Iltarusko» | tehty |
 | 3b | Käytön rakenne: lista, soinnun lisäys, lakanat | tehty |
-| 4 | Tabulatuuri, sitten nuotit | |
+| 4 | Melodiat nuotteina ja tabina | tehty |
 | 5 | Beta oikeilla muusikoilla | |
 | 6 | Natiivikuori ja sovelluskauppa | |
 
@@ -158,7 +158,27 @@ Arviossa löytyneet kohdat (kaikki käsitelty yllä):
 ## 4. Tabulatuuri ja nuotit lapun sisään
 
 Tarve: sointulapun sisään lyhyt melodia – intro, riffi, välisoitto –
-tabulatuurina tai nuottiviivastolla.
+tabulatuurina tai nuottiviivastolla. Tarkoitus on laajentaa laululappua, ei
+korvata nuottipaperia tai nuottisovellusta.
+
+**Tehty (erä 4):** melodiarivi (`LyricLine.melody`) nuottiviivastona,
+kitaratabi kytkettävissä nuottien alle (kirjasto laskee otteet), syöttö
+pianokoskettimella ja valinta viivastolta tai tabista, tahtilaji, kohotahti,
+kertausmerkit ja transponointi laulun mukana. Päätökset, jotka poikkeavat
+alla olevasta alkuperäisestä suunnitelmasta:
+
+- **abcjs hyväksyttiin** ainoaksi poikkeukseksi riippuvuussääntöön, laiskasti
+  ladattuna. Oma ladonta olisi ollut iso työ.
+- **Tallennus sävelkorkeuksina eikä ABC-tekstinä**: transponointi on
+  yhteenlasku, eikä virheellistä merkintää voi syntyä.
+- **Itse kirjoitettava tabi jäi pois**; automaattinen riitti ensimmäiseksi.
+
+**Myöhemmin:** ABC-kirjoitus ja -liittäminen niille joille se on luontevaa
+(abcjs:n jäsennin antaa nuotit, `melodyToAbc` on jo vastasuunta), 1./2. maali,
+soitto ääneen, itse kirjoitettava tabi, kapo ja viritys, melodian tunnistus
+tekstituonnissa.
+
+Alla alkuperäinen suunnitelma sellaisenaan.
 
 Molemmat ovat **uusi rivilaji**, samalla tavalla kuin sointutahtirivi. Säännöt
 ovat samat kuin muillakin uusilla lajeilla: erotteleva kenttä, ja vanhalle
@@ -238,6 +258,14 @@ Vielä tekemättä:
 - **Varmuuskopio pakkaa äänet base64:nä yhteen JSON-tiedostoon.** Kasvaa
   nopeasti; äänitiedostojen liittäminen pahentaa tilannetta.
 - **Poistot eivät leviä laitteelta toiselle**: poistettu laulu palaa tuonnissa.
+- **Epävakaat selaintestit**: `live-ohjaimet.spec.ts` («Valmis kesken
+  kirjoituksen…»), `rivitys.spec.ts` (tekstikentän siirto taitetulla rivillä)
+  ja `tyokalurivi.spec.ts` (WebKit) kaatuvat satunnaisesti kuormassa myös
+  ilman muutoksia. CI:n uusinta peittää ne, mutta ne voivat pysäyttää
+  julkaisun.
+- **Service worker ei siivoa vanhoja tiedostoja** ennen välimuistin nimen
+  vaihtoa, joten jokainen julkaisu jättää edellisen nuottikirjaston (~500 kt)
+  laitteelle.
 - **Tagin lisäys nostaa laulun muokkausaikaa**, joten se voi yhdistämisessä
   voittaa toisella laitteella tehdyn sanoitusmuokkauksen. Koko tietueen tason
   sääntö, sama kuin transponoinnissa.

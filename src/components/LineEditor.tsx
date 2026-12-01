@@ -5,6 +5,7 @@ import { useT } from '../lib/i18n';
 import { barLineText } from '../lib/render';
 import type { LyricLine } from '../lib/types';
 import Icon from './Icon';
+import MelodyStaff from './MelodyStaff';
 
 interface Props {
   line: LyricLine;
@@ -17,6 +18,10 @@ interface Props {
   onChordTap: (pos: number, currentSymbol: string) => void;
   onSectionTap: () => void;
   onBarsTap: () => void;
+  /** Melodiarivin napautus avaa melodialakanan. */
+  onMelodyTap?: () => void;
+  /** Laulun sävellaji: melodian etumerkintä ja kirjoitusasu tulevat siitä. */
+  songKey?: string;
   /** Yhteinen sarakeleveys johtaville tahtilajeille, jotta tahtiviivat ovat allekkain. */
   meterGutter: number;
   /** Sama avaavalle kertausmerkille, joka on tavallista tahtiviivaa leveämpi. */
@@ -39,6 +44,8 @@ export default function LineEditor({
   onChordTap,
   onSectionTap,
   onBarsTap,
+  onMelodyTap,
+  songKey = '',
   meterGutter,
   repeatGutter,
   onActive,
@@ -106,7 +113,12 @@ export default function LineEditor({
         <Icon name="more" size={18} />
       </button>
       <div className="line-body">
-        {line.bars ? (
+        {line.melody ? (
+          // Melodiarivi on kuten sointurivi: yksi napautettava kokonaisuus.
+          <button className="melody-row" onClick={onMelodyTap} aria-label={t('line.editMelody')}>
+            <MelodyStaff melody={line.melody} songKey={songKey} />
+          </button>
+        ) : line.bars ? (
           // Sointurivillä ei ole sanoja eikä sijoitettuja sointuja, joten se on
           // yksi napautettava rivi eikä sointumerkkien ja tekstikentän pari.
           <button className="bar-row" onClick={onBarsTap} title={t('line.editBars')}>

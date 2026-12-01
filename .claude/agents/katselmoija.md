@@ -32,7 +32,9 @@ Aloita aina `git diff` ja keskity muuttuneisiin tiedostoihin.
    muuttuu, tarkista nouseeko `DB_VERSION` / `BUNDLE_VERSION` ja lukeeko
    `importLibrary` yhä vanhemmat paketit. Käyttäjillä on oikeita
    varmuuskopioita. Tietomallin muutos tarvitsee erottelevan kentän.
-8. **Ei uusia ajonaikaisia riippuvuuksia.** Tarkista `package.json`.
+8. **Ei uusia ajonaikaisia riippuvuuksia.** Tarkista `package.json`. Ainoa
+   poikkeus on `abcjs` tarkalla versiolla, ja sitä saa kutsua vain
+   `lib/abcRender.ts`:n kautta laiskasti ladattuna (`import()`).
 9. **Kirjoitusasu:** kommentit, testien nimet ja tunnisteet suomeksi,
    samaan tyyliin kuin ympäröivä koodi. Kommentti kertoo miksi.
 

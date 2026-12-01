@@ -3,9 +3,11 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 **Enchorded** (aiemmin Sanoittaja) on mobiilipainotteinen PWA lauluntekijöille: sanoitukset,
-merkkipositioon ankkuroidut sointumerkit, transponointi, nauhoitteet,
-esitystila ja varmuuskopiot. Vite 8 + React 18 + TypeScript, ei ajonaikaisia
-riippuvuuksia Reactin lisäksi.
+merkkipositioon ankkuroidut sointumerkit, lyhyet melodiat nuotteina,
+transponointi, nauhoitteet, esitystila ja varmuuskopiot. Vite 8 + React 18 +
+TypeScript. Ainoa ajonaikainen riippuvuus Reactin lisäksi on nuottikuvan
+piirtävä abcjs (tarkka versio, MIT), ja se ladataan vasta kun laulussa on
+melodia.
 
 ## Komennot
 
@@ -264,6 +266,36 @@ teki iPhonen valitsimessa Dropboxissa olevasta kopiosta harmaan, koska
 tiedostopalvelu ilmoitti eri tyypin – uudelleenasennetulla laitteella se oli
 ainoa tie saada kirjasto takaisin. Tuonti tarkistaa sisällön itse, ja väärä
 tiedosto on tavallinen virhe eikä jäsentimen viesti.
+
+**Melodia tallennetaan sävelkorkeuksina, ei ABC-tekstinä**
+(`LyricLine.melody`, `lib/melody.ts`). Transponointi on silloin yhteenlasku,
+ja kirjoitusasu – etumerkintä, fis vai ges, mollin johtosävel – ratkeaa
+piirrettäessä laulun sävellajista, joten se ei voi jäädä sävellajista
+jälkeen. ABC tuotetaan vain piirtäjälle, ja yksikkötestit tarkistavat sen
+**abcjs:n omalla jäsentimellä** (sävelet takaisin MIDI-numeroina) eivätkä
+merkkijonoja vertaamalla. Kertausmerkki kulkee nuotin mukana eikä tahdin
+numerona, koska alkuun lisätty nuotti siirtää tahtirajoja.
+
+**abcjs vain `lib/abcRender.ts`:n kautta, laiskasti.** Kirjasto on
+sovellusta suurempi (~150 kt pakattuna), joten se on oma tiedostonsa ja
+haetaan taustalla vasta kun kirjastossa on melodia (`preloadIfNeeded`) –
+lavalla ei välttämättä ole verkkoa. Jos se puuttuu, melodia näkyy
+sävelniminä (`melodyText`), ei tyhjänä. Sama piirros käy editoriin,
+tulosteeseen ja live-tilaan valmiina SVG:nä, ja se on **em-mitoissa**, jotta
+merkintöjen koordinaatisto pätee myös melodiariville. Kaksi asiaa, jotka
+olivat ensin väärin:
+
+- **Nuotti tunnistetaan piirtojärjestyksestä, ei tekstikohdasta.** Tabin
+  kanssa kirjasto ilmoittaa ABC-kohdat yhden merkin siirtyneinä, ja valinta
+  osui nuottien väliin. Tabin numero pariutetaan nuottiinsa saman piirroksen
+  kohdalla, koska tauolla ei ole tabissa kuvaa.
+- **Napautus aina valitsee, ei vaihda päälle ja pois.** Kosketus tulee
+  kirjastolle kahdesti (kosketus ja selaimen hiiritapahtumat), ja vaihto
+  kumosi valinnan heti – vain kosketuksella, hiirellä kaikki näytti toimivan.
+
+**Melodiaa syötetään koskettimella, ei kirjaimilla.** Kirjoittaminen ABC:llä
+oli puhelimella kömpelöä, ja korkeuden napauttaminen viivastolta osuisi
+millimetrien päässä oleviin viivoihin. Viivasto vain valitsee.
 
 **Versiot.** `DB_VERSION` (`lib/db.ts`) ja `BUNDLE_VERSION`
 (`lib/sync/exportFile.ts`) nousevat erikseen. `importLibrary` hyväksyy myös

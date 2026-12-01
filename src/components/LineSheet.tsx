@@ -11,11 +11,17 @@ import { useDialog } from './useDialog';
  */
 export type LineAction = 'addBelow' | 'duplicate' | 'copy' | 'pasteBelow';
 
+/** Rivin laji: sanoitus, sointutahdit vai melodia. */
+export type LineKind = 'lyrics' | 'bars' | 'melody';
+
+export function lineKind(line: LyricLine): LineKind {
+  return line.melody ? 'melody' : line.bars ? 'bars' : 'lyrics';
+}
+
 export interface LineSettings {
   /** null = rivi ei aloita osiota. */
   section: SectionMark | null;
-  /** true = rivi on sointurivi. */
-  bars: boolean;
+  kind: LineKind;
 }
 
 interface Props {
@@ -51,7 +57,7 @@ export default function LineSheet({
   const dialogi = useRef<HTMLFormElement>(null);
   const otsikko = useId();
   useDialog(dialogi, onClose);
-  const [bars, setBars] = useState(Boolean(line.bars));
+  const [lineType, setLineType] = useState<LineKind>(lineKind(line));
   const [kind, setKind] = useState<SectionKind | null>(line.section?.kind ?? null);
   const [label, setLabel] = useState(line.section?.label ?? '');
 
@@ -60,7 +66,7 @@ export default function LineSheet({
     onSave(
       {
         section: kind ? (trimmed ? { kind, label: trimmed } : { kind }) : null,
-        bars,
+        kind: lineType,
       },
       action,
     );
@@ -85,12 +91,17 @@ export default function LineSheet({
         <div className="field">
           <label>{t('line.type')}</label>
           <div className="chip-row">
-            <button type="button" className={bars ? '' : 'primary'} onClick={() => setBars(false)}>
-              {t('line.typeLyrics')}
-            </button>
-            <button type="button" className={bars ? 'primary' : ''} onClick={() => setBars(true)}>
-              {t('line.typeBars')}
-            </button>
+            {(['lyrics', 'bars', 'melody'] as const).map((laji) => (
+              <button
+                type="button"
+                key={laji}
+                aria-pressed={lineType === laji}
+                className={lineType === laji ? 'primary' : ''}
+                onClick={() => setLineType(laji)}
+              >
+                {t(laji === 'lyrics' ? 'line.typeLyrics' : laji === 'bars' ? 'line.typeBars' : 'line.typeMelody')}
+              </button>
+            ))}
           </div>
         </div>
 

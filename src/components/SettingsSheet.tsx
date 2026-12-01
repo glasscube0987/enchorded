@@ -201,6 +201,11 @@ export default function SettingsSheet({
           <small>{t('settings.gdriveHelp')}</small>
         </div>
 
+        {/* Tekijätiedot: kirjasimet (OFL) ja nuottikirjasto (MIT) vaativat
+            maininnan, ja myytävässä sovelluksessa se kuuluu näkyviin. */}
+        <h3 className="settings-group">{t('settings.credits')}</h3>
+        <p className="status credits">{t('settings.creditsText')}</p>
+
         <div className="button-row">
           <button className="primary" onClick={save}>
             {t('common.save')}

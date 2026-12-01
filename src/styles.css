@@ -23,6 +23,10 @@
   --text-dim: #94a5b5;
   --accent: #4ac3bd;
   --accent-strong: #66fcf1;
+  /* Melodian koskettimisto: piano näyttää pianolta kummassakin teemassa. */
+  --key-white: #e3e8ec;
+  --key-black: #08121d;
+  --key-label: #0d1b2b;
   --accent-text: #0d1b2b;
   --danger: #e0704f;
   --danger-text: #1b0c06;
@@ -64,6 +68,9 @@
     --text-dim: #55636f;
     --accent: #0d7570;
     --accent-strong: #0b5e5a;
+    --key-white: #ffffff;
+    --key-black: #102131;
+    --key-label: #55636f;
     --accent-text: #ffffff;
     --danger: #b8462a;
     --danger-text: #ffffff;
@@ -87,6 +94,9 @@
   --text-dim: #55636f;
   --accent: #0d7570;
   --accent-strong: #0b5e5a;
+  --key-white: #ffffff;
+  --key-black: #102131;
+  --key-label: #55636f;
   --accent-text: #ffffff;
   --danger: #b8462a;
   --danger-text: #ffffff;
@@ -1290,6 +1300,136 @@ button.small {
   overflow-x: auto;
 }
 
+/* Melodiarivi editorissa: yksi napautettava nuottikuva kuten sointurivi.
+   Kuva on em-mitoissa (`abcRender.ts`), joten se kasvaa tekstikoon mukana. */
+.line .melody-row {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed var(--border);
+  border-radius: 0;
+  padding: 4px 2px 6px;
+  min-height: 0;
+  font-size: var(--lyric-size, 16px);
+  color: var(--text);
+  overflow-x: auto;
+}
+
+.melody-staff {
+  color: var(--text);
+  line-height: 0;
+}
+
+.melody-staff svg {
+  display: block;
+  height: auto;
+}
+
+/* Varapiirto: sävelnimet, kunnes nuottikirjasto on ladattu. */
+.melody-text {
+  margin: 0;
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--accent);
+  white-space: pre-wrap;
+}
+
+/* Melodialakana: viivasto valitsee, kosketin syöttää. */
+.melody-sheet {
+  gap: 10px;
+}
+
+.melody-edit-staff {
+  /* Isompi kuin lehdellä: nuottia napautetaan sormella. */
+  font-size: 20px;
+  color: var(--text);
+  overflow: auto;
+  min-height: 3em;
+  /* Pitkä melodia vierii omassa laatikossaan; koskettimisto pysyy näkyvissä. */
+  max-height: 34vh;
+  line-height: 0;
+}
+
+.melody-edit-staff svg {
+  display: block;
+  height: auto;
+}
+
+.melody-edit-staff .valittu {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.melody-hint {
+  color: var(--text-dim);
+}
+
+.melody-actions button.notation {
+  font-family: var(--mono);
+  font-weight: 700;
+  min-width: 44px;
+}
+
+.keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.keyboard-octave {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--text-dim);
+}
+
+.keyboard .keys {
+  --musta: 6.5%;
+  position: relative;
+  display: flex;
+  height: 132px;
+}
+
+.keyboard .key {
+  min-height: 0;
+  padding: 0;
+  border-radius: 0 0 6px 6px;
+}
+
+.keyboard .key.white {
+  flex: 1;
+  background: var(--key-white);
+  border: 1px solid var(--border);
+  color: var(--key-label);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 8px;
+  font-size: 12px;
+}
+
+.keyboard .key.white:active {
+  background: color-mix(in srgb, var(--accent) 35%, var(--key-white));
+}
+
+.keyboard .key.black {
+  position: absolute;
+  top: 0;
+  width: var(--musta);
+  height: 60%;
+  background: var(--key-black);
+  border: 1px solid var(--key-black);
+  z-index: 1;
+}
+
+.keyboard .key.black:active {
+  background: var(--accent);
+}
+
 .sheet .bar-preview .bar {
   color: var(--text-dim);
 }
@@ -2311,7 +2451,9 @@ textarea.annot-text-body {
   /* Soinnut mustana: väri ei erotu mustavalkotulosteessa, lihavointi erottuu. */
   .song-sheet .sheet-chords,
   .song-sheet .sheet-bars,
-  .song-sheet .sheet-section h2 {
+  .song-sheet .sheet-section h2,
+  .song-sheet .melody-staff,
+  .song-sheet .melody-text {
     color: #000;
   }
 

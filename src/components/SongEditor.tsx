@@ -17,6 +17,7 @@ import {
   respellSong,
   setLineBarRow,
   setLineBars,
+  setLineMelody,
   setChord,
   setLineSection,
   setSongTags,
@@ -40,6 +41,7 @@ import { getSections, sectionTitle } from '../lib/sections';
 import { sameTag } from '../lib/tags';
 import { barRowOf } from '../lib/bars';
 import { printSheet } from '../lib/print';
+import { nuotitValmiina, piirtoKesken } from '../lib/abcRender';
 import { useAnnotations } from '../lib/useAnnotations';
 import { isBlankLine, meterGutter, repeatGutter } from '../lib/render';
 import ConfirmSheet from './ConfirmSheet';
@@ -48,6 +50,8 @@ import Icon from './Icon';
 import ImportSheet from './ImportSheet';
 import LineEditor from './LineEditor';
 import BarSheet from './BarSheet';
+import MelodySheet from './MelodySheet';
+import { newMelody } from '../lib/melody';
 import LineSheet from './LineSheet';
 import RecordingsPanel from './RecordingsPanel';
 import TagSheet from './TagSheet';
@@ -106,6 +110,7 @@ export default function SongEditor({
   const [chordTarget, setChordTarget] = useState<ChordTarget | null>(null);
   const [lineTargetId, setLineTargetId] = useState<string | null>(null);
   const [barsTargetId, setBarsTargetId] = useState<string | null>(null);
+  const [melodyTargetId, setMelodyTargetId] = useState<string | null>(null);
   const [tagsOpen, setTagsOpen] = useState(false);
   const [poistoAuki, setPoistoAuki] = useState(false);
   const nimirivi = useRef<HTMLDivElement>(null);
@@ -152,6 +157,7 @@ export default function SongEditor({
   const kertaus = useMemo(() => repeatGutter(song.lines), [song.lines]);
   const lineTarget = song.lines.find((l) => l.id === lineTargetId) ?? null;
   const barsTarget = song.lines.find((l) => l.id === barsTargetId) ?? null;
+  const melodyTarget = song.lines.find((l) => l.id === melodyTargetId) ?? null;
 
   const usedChords = useMemo(() => {
     const seen: string[] = [];
@@ -205,7 +211,7 @@ export default function SongEditor({
        auki, joten esimerkiksi kumoamista voi toistaa ilman rivin etsimistä. */
     const stayOnLine = () => {
       const line = song.lines.find((l) => l.id === lineId);
-      if (line && !line.bars) focusLineId.current = { id: lineId, caret: line.text.length };
+      if (line && !line.bars && !line.melody) focusLineId.current = { id: lineId, caret: line.text.length };
     };
 
     const line = song.lines.find((l) => l.id === lineId);
@@ -214,7 +220,7 @@ export default function SongEditor({
         {/* Laulun soinnut pikavalintoina: napautus asettaa soinnun suoraan
             kohdistimen kohdalle. Sointuponnahdus avautuu vain uudelle
             soinnulle tai siirrettäessä. */}
-        {line && !line.bars && usedChords.length > 0 && (
+        {line && !line.bars && !line.melody && usedChords.length > 0 && (
           <div className="quick-chords chip-row notation" role="group" aria-label={t('line.quickChords')}>
             {usedChords.map((symbol) => (
               <button
@@ -266,7 +272,7 @@ export default function SongEditor({
     // poistetaan: muuten laulun alkuun jäänyttä tyhjää riviä ei saanut pois.
     if (idx === 0) {
       const line = song.lines[0];
-      if (line.text !== '' || line.bars || song.lines.length <= 1) return;
+      if (line.text !== '' || line.bars || line.melody || song.lines.length <= 1) return;
       focusLineId.current = { id: song.lines[1].id, caret: 0 };
       onChange(removeLine(song, lineId));
       return;
@@ -464,6 +470,8 @@ export default function SongEditor({
                   onChordTap={(pos, symbol) => setChordTarget({ lineId: line.id, pos, symbol })}
                   onSectionTap={() => setLineTargetId(line.id)}
                   onBarsTap={() => setBarsTargetId(line.id)}
+                  onMelodyTap={() => setMelodyTargetId(line.id)}
+                  songKey={song.songKey}
                   meterGutter={gutter}
                   repeatGutter={kertaus}
                   onActive={(active) => setActive(line.id, active)}
@@ -481,7 +489,17 @@ export default function SongEditor({
           </button>
           <button onClick={() => setImportAfterId(null)}>{t('import.pasteText')}</button>
           {/* Tulostusvalikosta valitaan "Tallenna PDF:nä"; erillistä kirjastoa ei tarvita. */}
-          <button onClick={() => printSheet()}>{t('editor.exportPdf')}</button>
+          <button
+            onClick={() => {
+              /* Nuottikuva piirtyy lehdelle jo editorin avautuessa. Vain jos
+                 piirto on yhä kesken, tulostus odottaa sitä – muuten se
+                 tapahtuu heti, koska iOS voi estää viivästetyn tulostusikkunan. */
+              if (piirtoKesken()) void nuotitValmiina().then(() => printSheet());
+              else printSheet();
+            }}
+          >
+            {t('editor.exportPdf')}
+          </button>
           <button
             className="danger"
             onClick={() => setPoistoAuki(true)}
@@ -541,15 +559,20 @@ export default function SongEditor({
             onChange(removeLine(song, lineTarget.id));
             setLineTargetId(null);
           }}
-          onSave={({ section, bars }, action) => {
+          onSave={({ section, kind }, action) => {
+            const bars = kind === 'bars';
             // Tahtien sisältö säilyy, jos rivi on jo sointurivi; muuten rivin
             // omat soinnut siirtyvät tahdeiksi eikä niitä tarvitse kirjoittaa
-            // uudelleen.
-            const withBars = setLineBars(
-              song,
-              lineTarget.id,
-              bars ? (lineTarget.bars ?? barsFromLine(lineTarget)) : null,
-            );
+            // uudelleen. Melodia samoin: olemassa oleva säilyy, uusi on tyhjä
+            // laulun tahtilajissa.
+            const withBars =
+              kind === 'melody'
+                ? setLineMelody(song, lineTarget.id, lineTarget.melody ?? newMelody(song.meter))
+                : setLineBars(
+                    setLineMelody(song, lineTarget.id, null),
+                    lineTarget.id,
+                    bars ? (lineTarget.bars ?? barsFromLine(lineTarget)) : null,
+                  );
             /*
              * Asetukset ensin, toiminto niiden päälle, ja vasta sitten yksi
              * onChange. Kaksi peräkkäistä kutsua laskisivat molemmat samasta
@@ -574,7 +597,7 @@ export default function SongEditor({
             if (action === 'addBelow' || action === 'duplicate' || action === 'pasteBelow') {
               const idx = next.lines.findIndex((l) => l.id === lineTarget.id);
               const syntynyt = next.lines[idx + 1];
-              if (syntynyt && !syntynyt.bars) {
+              if (syntynyt && !syntynyt.bars && !syntynyt.melody) {
                 focusLineId.current = { id: syntynyt.id, caret: syntynyt.text.length };
               }
             }
@@ -583,6 +606,7 @@ export default function SongEditor({
             setLineTargetId(null);
             // Tahtinäkymä avautuu vain kun käyttäjä ei pyytänyt muuta.
             if (bars && !lineTarget.bars && !action) setBarsTargetId(lineTarget.id);
+            if (kind === 'melody' && !lineTarget.melody && !action) setMelodyTargetId(lineTarget.id);
           }}
           onClose={() => setLineTargetId(null)}
         />
@@ -596,6 +620,17 @@ export default function SongEditor({
             setBarsTargetId(null);
           }}
           onClose={() => setBarsTargetId(null)}
+        />
+      )}
+      {melodyTarget?.melody && (
+        <MelodySheet
+          melody={melodyTarget.melody}
+          songKey={song.songKey}
+          onSave={(melody) => {
+            onChange(setLineMelody(song, melodyTarget.id, melody));
+            setMelodyTargetId(null);
+          }}
+          onClose={() => setMelodyTargetId(null)}
         />
       )}
       {importAfterId !== undefined && (
