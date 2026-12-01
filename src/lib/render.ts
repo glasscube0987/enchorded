@@ -213,5 +213,5 @@ export function meterGutter(lines: LyricLine[]): number {
 
 /** Onko rivillä mitään näytettävää – tyhjä rivi erottaa osioita. */
 export function isBlankLine(line: LyricLine): boolean {
-  return line.text.trim() === '' && line.chords.length === 0;
+  return line.text.trim() === '' && line.chords.length === 0 && !line.bars && !line.melody;
 }

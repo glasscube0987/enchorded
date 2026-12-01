@@ -12,6 +12,8 @@ import {
   respellSong,
   setChord,
   setLineBarRow,
+  setLineBars,
+  setLineMelody,
   setSongTags,
   splitLine,
   transposeOffset,
@@ -524,5 +526,55 @@ describe('insertLineAfter', () => {
       'toinen',
       'muualta',
     ]);
+  });
+});
+
+describe('melodiarivi', () => {
+  const riffi = { meter: '4/4', notes: [{ midi: 57, len: 4 }, { midi: 60, len: 4, repeat: 'end' as const }] };
+
+  it('muunnos säilyttää sanat piilossa ja poistaa tahdit', () => {
+    const tahdeilla = setLineBars(makeSong(), 'l1', ['Am', 'F']);
+    const song = setLineMelody(tahdeilla, 'l1', riffi);
+    const rivi = song.lines[0];
+    expect(rivi.melody).toEqual(riffi);
+    expect(rivi.bars).toBeUndefined();
+    expect(rivi.text).toBe('kuu valaisee yön');
+    // Takaisin sanoitukseksi: sanat palaavat.
+    const takaisin = setLineMelody(song, 'l1', null).lines[0];
+    expect(takaisin.melody).toBeUndefined();
+    expect(takaisin.text).toBe('kuu valaisee yön');
+  });
+
+  it('sointuriviksi muunnettaessa melodia ei jää piiloon', () => {
+    const song = setLineBars(setLineMelody(makeSong(), 'l1', riffi), 'l1', ['Am']);
+    expect(song.lines[0].melody).toBeUndefined();
+  });
+
+  /* Uusi melodiarivi on vanhalle versiolle tyhjä sanoitusrivi: ilman näitä
+     kenttiä vanha editori lukisi undefined.length ja kaatuisi. */
+  it('uusi melodiarivi on vanhalle lukijalle vaaraton', () => {
+    const song = insertLinesAfter(makeSong(), 'l2', [{ id: 'm', text: '', chords: [], melody: riffi }]);
+    const rivi = song.lines.find((l) => l.id === 'm')!;
+    expect(rivi.text).toBe('');
+    expect(rivi.chords).toEqual([]);
+  });
+
+  it('kopio irrottaa nuotit omiksi kappaleikseen', () => {
+    const song = duplicateLine(setLineMelody(makeSong(), 'l1', riffi), 'l1');
+    const [alkuperainen, kopio] = song.lines;
+    expect(kopio.melody).toEqual(alkuperainen.melody);
+    expect(kopio.melody).not.toBe(alkuperainen.melody);
+    expect(kopio.melody!.notes[0]).not.toBe(alkuperainen.melody!.notes[0]);
+  });
+
+  it('transponointi siirtää melodian korkeudet', () => {
+    const song = transposeSong(setLineMelody(makeSong(), 'l1', riffi), 2);
+    expect(song.lines[0].melody!.notes.map((n) => n.midi)).toEqual([59, 62]);
+    expect(song.lines[0].melody!.notes[1].repeat).toBe('end');
+  });
+
+  it('melodiariviä ei yhdistetä sanoitusriviin', () => {
+    const song = setLineMelody(makeSong(), 'l1', riffi);
+    expect(mergeLineWithPrevious(song, 'l2')).toBe(song);
   });
 });

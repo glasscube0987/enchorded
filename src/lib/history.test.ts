@@ -105,3 +105,12 @@ describe('setLineBars säilyttää sanat', () => {
     expect(edestakaisin.lines[0]).not.toHaveProperty('bars');
   });
 });
+
+describe('melodian muutos', () => {
+  it('ei ole kirjoittamista vaan oma peruutusaskeleensa', async () => {
+    const { setLineMelody } = await import('./songOps');
+    const before = setLineMelody(makeSong(), 'l1', { meter: '4/4', notes: [{ midi: 60, len: 4 }] });
+    const after = setLineMelody(before, 'l1', { meter: '4/4', notes: [{ midi: 62, len: 4 }] });
+    expect(isTypingChange(before, after)).toBe(false);
+  });
+});

@@ -77,3 +77,17 @@ describe('lineClipboard', () => {
     expect(() => storeLine(rivi)).not.toThrow();
   });
 });
+
+describe('melodiarivin kopio', () => {
+  it('kulkee leikepöydän kautta', () => {
+    muisti();
+    const melodiarivi: LyricLine = { id: 'm', text: '', chords: [], melody: { meter: '3/4', notes: [{ midi: 64, len: 4 }] } };
+    storeLine(melodiarivi);
+    expect(loadLine()).toEqual(melodiarivi);
+  });
+
+  it('rikkinäinen melodia hylätään eikä kaada editoria', () => {
+    muisti({ 'sanoittaja.lineClipboard': JSON.stringify({ id: 'm', text: '', chords: [], melody: { meter: '4/4', notes: [{ len: 4 }] } }) });
+    expect(loadLine()).toBeNull();
+  });
+});

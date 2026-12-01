@@ -37,6 +37,7 @@ export function isTypingChange(before: Song, after: Song): boolean {
     const next = after.lines[i];
     if (line.id !== next.id) return false;
     if (!same(line.bars, next.bars)) return false;
+    if (!same(line.melody, next.melody)) return false;
     if (!same(line.section, next.section)) return false;
     if (line.chords.length !== next.chords.length) return false;
     return line.chords.every(

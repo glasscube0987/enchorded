@@ -46,6 +46,47 @@ export interface LyricLine {
    * varmuuskopiota, mikä on kovempi seuraamus kuin puuttuva merkki.
    */
   repeats?: BarRepeat[];
+  /**
+   * Jos asetettu, rivi on melodiarivi: lyhyt pätkä nuotteina (intro, riffi).
+   * Kuten `bars`, läsnäolo ratkaisee lajin, ja rivillä on silti `text: ''` ja
+   * `chords: []` – vanha versio näyttää tyhjän rivin eikä kaadu.
+   *
+   * Valinnainen kenttä tunnetussa lajissa, joten `BUNDLE_VERSION` ei nouse.
+   */
+  melody?: Melody;
+}
+
+/**
+ * Yksi nuotti tai tauko.
+ *
+ * Melodia tallennetaan sävelkorkeuksina eikä ABC-tekstinä: transponointi on
+ * silloin yhteenlasku, eikä virheellistä merkintää voi syntyä. Kirjoitusasu –
+ * fis vai ges, mikä etumerkintä – ratkeaa piirrettäessä laulun sävellajista
+ * (`melody.ts`), joten se ei voi jäädä sävellajista jälkeen.
+ */
+export interface MelodyNote {
+  /** MIDI-sävelkorkeus (keski-C = 60), tai `null` tauolle. */
+  midi: number | null;
+  /** Kesto kuudestoistaosina: 1, 2, 4, 8, 16, pisteellisinä 3, 6, 12, 24. */
+  len: number;
+  /**
+   * Kertausmerkki kulkee nuotin mukana eikä tahdin numerona: kun alkuun
+   * lisätään nuotti, tahtirajat siirtyvät, ja numeroon sidottu merkki osuisi
+   * väärään musiikkiin. `start` = |: sen tahdin alkuun jossa nuotti alkaa,
+   * `end` = :| sen tahdin loppuun jossa nuotti päättyy. Merkkejä ei paritetakaan,
+   * kuten sointuriveillä.
+   */
+  repeat?: 'start' | 'end' | 'both';
+}
+
+export interface Melody {
+  /** Tahtilaji: '4/4', '3/4', '2/4' tai '6/8'. */
+  meter: string;
+  /** Kohotahdin pituus kuudestoistaosina; puuttuu kun kohotahtia ei ole. */
+  pickup?: number;
+  notes: MelodyNote[];
+  /** Näytetäänkö kitaratabulatuuri nuottien alla. */
+  tab?: boolean;
 }
 
 /**

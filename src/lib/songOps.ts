@@ -6,9 +6,10 @@ import type { Accidental } from './chords';
 import { respellChord, transposeBar, transposeChord } from './chords';
 import type { Notation } from './chords';
 import { barRowText, classifyLine } from './importText';
+import { transposeMelody } from './melody';
 import { getSections } from './sections';
 import { dedupeTags } from './tags';
-import type { ChordAnchor, LyricLine, SectionMark, Song } from './types';
+import type { ChordAnchor, LyricLine, Melody, SectionMark, Song } from './types';
 import { uid } from './types';
 
 function touch(song: Song): Song {
@@ -67,9 +68,9 @@ export function mergeLineWithPrevious(song: Song, lineId: string): Song {
   if (idx <= 0) return song;
   const prev = song.lines[idx - 1];
   const line = song.lines[idx];
-  // Sointurivillä ei ole sanoja: yhdistäminen tuottaisi rivin, jolla on sekä
-  // tahdit että teksti, eikä sellaista voi piirtää kummallakaan tavalla.
-  if (prev.bars || line.bars) return song;
+  // Sointu- ja melodiarivillä ei ole sanoja: yhdistäminen tuottaisi rivin,
+  // jolla on sekä tahdit tai nuotit että teksti, eikä sellaista voi piirtää.
+  if (prev.bars || line.bars || prev.melody || line.melody) return song;
   const merged: LyricLine = {
     ...prev,
     text: prev.text + line.text,
@@ -215,9 +216,38 @@ export function setLineBars(song: Song, lineId: string, bars: string[] | null): 
     ...song,
     lines: song.lines.map((line) => {
       if (line.id !== lineId) return line;
-      if (bars) return { ...line, bars };
       const next = { ...line };
-      delete next.bars;
+      if (bars) {
+        next.bars = bars;
+        // Rivillä on yksi laji kerrallaan; melodia ei jää piiloon tahtien alle.
+        delete next.melody;
+      } else delete next.bars;
+      return next;
+    }),
+  });
+}
+
+/**
+ * Muuttaa rivin melodiariviksi tai (null) pois melodiasta.
+ *
+ * Sanat säilyvät piilossa kuten sointurivissä. Tahdit sen sijaan poistuvat:
+ * rivillä on yksi laji kerrallaan, eikä piiloon jäänyt sointurivi saa näkyä
+ * laulun sointujen pikavalinnoissa melodiarivin takaa. Muunnos on
+ * peruutettavissa.
+ */
+export function setLineMelody(song: Song, lineId: string, melody: Melody | null): Song {
+  return touch({
+    ...song,
+    lines: song.lines.map((line) => {
+      if (line.id !== lineId) return line;
+      const next = { ...line };
+      if (melody) {
+        next.melody = melody;
+        delete next.bars;
+        delete next.meters;
+        delete next.repeats;
+        delete next.meter;
+      } else delete next.melody;
       return next;
     }),
   });
@@ -335,6 +365,7 @@ function copyLine(line: LyricLine): LyricLine {
     ...(line.bars ? { bars: [...line.bars] } : {}),
     ...(line.meters ? { meters: [...line.meters] } : {}),
     ...(line.repeats ? { repeats: line.repeats.map((mark) => ({ ...mark })) } : {}),
+    ...(line.melody ? { melody: { ...line.melody, notes: line.melody.notes.map((n) => ({ ...n })) } } : {}),
   };
 }
 
@@ -419,6 +450,8 @@ export function transposeSong(
         symbol: transposeChord(c.symbol, semitones, prefer, notation),
       })),
       ...(line.bars ? { bars: line.bars.map((b) => transposeBar(b, semitones, prefer, notation)) } : {}),
+      // Melodia on sävelkorkeuksia: kirjoitusasu seuraa sävellajia piirrettäessä.
+      ...(line.melody ? { melody: transposeMelody(line.melody, semitones) } : {}),
     })),
   });
 }

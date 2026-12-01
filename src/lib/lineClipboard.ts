@@ -10,6 +10,7 @@
  * eri lauluissa: välissä editori puretaan, ja käyttäjä voi sulkea sovelluksen
  * kokonaan etsiessään sitä toista laulua.
  */
+import { isMelody } from './melody';
 import type { LyricLine } from './types';
 
 const STORAGE_KEY = 'sanoittaja.lineClipboard';
@@ -29,6 +30,7 @@ function onRivi(value: unknown): value is LyricLine {
   if (rivi.bars !== undefined && !Array.isArray(rivi.bars)) return false;
   if (rivi.meters !== undefined && !Array.isArray(rivi.meters)) return false;
   if (rivi.repeats !== undefined && !Array.isArray(rivi.repeats)) return false;
+  if (rivi.melody !== undefined && !isMelody(rivi.melody)) return false;
   return true;
 }
 

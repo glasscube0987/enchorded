@@ -409,9 +409,9 @@ export default function SongList({
                   </span>
                   <span className="meta">
                     {t('list.meta', {
-                      // Sointurivit lasketaan mukaan, jottei pelkistä tahdeista koostuva
-                      // laulu näytä tyhjältä.
-                      lines: song.lines.filter((l) => l.text.trim() || l.bars?.length).length,
+                      // Sointu- ja melodiarivit lasketaan mukaan, jottei pelkistä
+                      // tahdeista koostuva laulu näytä tyhjältä.
+                      lines: song.lines.filter((l) => l.text.trim() || l.bars?.length || l.melody).length,
                       date: formatDate(song.updatedAt, lang),
                     })}
                   </span>
