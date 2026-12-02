@@ -3,16 +3,35 @@
  * Navigointi verkosta ensin (tuoreet versiot), Viten hashatut assetit
  * välimuistista (nimi vaihtuu kun sisältö muuttuu), muut samasta originista
  * välimuistista mutta taustalla revalidoiden.
+ *
+ * Build korvaa kaksi paikkamerkkiä (`vite.config.ts`, `swTiedostot`):
+ * kanavan etuliitteen ja julkaisun tiedostolistan.
  */
+
+/*
+ * Kanava erottaa oikean sovelluksen ja testiosoitteen välimuistit. Ne ovat
+ * selaimelle sama alkuperä, ja ennen etuliitettä aktivointi poisti *kaikki*
+ * muut välimuistit – myös toisen kanavan.
+ */
+const ETULIITE = '__ETULIITE__';
+
 /*
  * Versio nousee kun välimuistissa voi olla vanhentunutta, jota ei muuten
  * korvattaisi: v3 tyhjensi vanhan kuvakkeen, joka jäi tarjolle uuden
- * julkaisun jälkeen. Aktivoituessa kaikki muut versiot poistetaan.
+ * julkaisun jälkeen. Aktivoituessa saman kanavan muut versiot poistetaan.
  * Kuvakkeet eivät ole kuoressa: niiden osoitteissa on versio
  * (scripts/kuvakkeet.mjs), ja ne tallentuvat käytettäessä.
  */
-const CACHE = 'sanoittaja-v3';
+const CACHE = `${ETULIITE}-v3`;
+const OMA_VERSIO = new RegExp(`^${ETULIITE}-v\\d+$`);
 const KUORI = ['./', './manifest.webmanifest'];
+
+/*
+ * Julkaisun tiedostot (`assets/…`). Hashatut tiedostot eivät koskaan muutu,
+ * joten ilman siivousta jokainen julkaisu jätti edellisen – myös ~500 kt:n
+ * nuottikirjaston – laitteelle.
+ */
+const TIEDOSTOT = /*__TIEDOSTOT__*/ [];
 
 /*
  * Vite kirjoittaa buildatut assetit assets/-kansioon sisältöhashatulla nimellä,
@@ -26,11 +45,34 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
+/**
+ * Poistaa saman kanavan vanhat välimuistiversiot ja tiedostot, jotka eivät
+ * kuulu tähän julkaisuun. Toisen kanavan välimuistiin ei kosketa.
+ */
+async function siivoa() {
+  const avaimet = await caches.keys();
+  await Promise.all(avaimet.filter((k) => k !== CACHE && OMA_VERSIO.test(k)).map((k) => caches.delete(k)));
+  // Tyhjä lista (build ei kirjoittanut sitä) ei saa tyhjentää välimuistia.
+  if (TIEDOSTOT.length === 0) return 0;
+  const cache = await caches.open(CACHE);
+  const nykyiset = new Set(TIEDOSTOT.map((t) => new URL(t, self.registration.scope).pathname));
+  const vanhat = (await cache.keys()).filter((req) => {
+    const polku = new URL(req.url).pathname;
+    return hashattuAssetti(new URL(req.url)) && !nykyiset.has(polku);
+  });
+  await Promise.all(vanhat.map((req) => cache.delete(req)));
+  return vanhat.length;
+}
+
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))),
-  );
+  event.waitUntil(siivoa());
   self.clients.claim();
+});
+
+/* Sama siivous pyynnöstä: selaintesti ajaa sen ilman uutta julkaisua. */
+self.addEventListener('message', (event) => {
+  if (event.data?.type !== 'siivoa') return;
+  event.waitUntil(siivoa().then((poistettu) => event.ports[0]?.postMessage({ poistettu })));
 });
 
 self.addEventListener('fetch', (event) => {

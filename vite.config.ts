@@ -1,12 +1,67 @@
 /// <reference types="vitest/config" />
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { defineConfig } from 'vite';
+import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
-  plugins: [react()],
+/**
+ * Julkaisukanava: `vite build --mode beta` tekee testiosoitteen buildin
+ * (`/sanoittaja/beta/`). Beta saa oman tallennuksen nimiavaruuden
+ * (`lib/nimiavaruus.ts`), oman välimuistin ja oman nimen kotiruudulle.
+ */
+function kanava(mode: string): 'prod' | 'beta' {
+  return mode === 'beta' ? 'beta' : 'prod';
+}
+
+/**
+ * Kirjoittaa service workeriin kanavan etuliitteen ja julkaisun tiedostot,
+ * joiden avulla se siivoaa edellisten julkaisujen tiedostot välimuistista.
+ * Betalle myös oma nimi manifestiin ja otsikkoon.
+ */
+function swTiedostot(mode: string): Plugin {
+  const beta = kanava(mode) === 'beta';
+  let tiedostot: string[] = [];
+  let outDir = 'dist';
+  return {
+    name: 'sw-tiedostot',
+    apply: 'build',
+    configResolved(config) {
+      outDir = config.build.outDir;
+    },
+    transformIndexHtml(html) {
+      return beta ? html.replace('<title>Enchorded</title>', '<title>Enchorded beta</title>') : html;
+    },
+    generateBundle(_opts, bundle) {
+      tiedostot = Object.keys(bundle)
+        .filter((nimi) => nimi.startsWith('assets/'))
+        .sort();
+    },
+    writeBundle() {
+      const sw = join(outDir, 'sw.js');
+      const sisalto = readFileSync(sw, 'utf8')
+        .replace("'__ETULIITE__'", JSON.stringify(beta ? 'sanoittaja-beta' : 'sanoittaja'))
+        .replace('/*__TIEDOSTOT__*/ []', JSON.stringify(tiedostot.map((t) => `./${t}`)));
+      writeFileSync(sw, sisalto);
+      if (beta) {
+        const polku = join(outDir, 'manifest.webmanifest');
+        const manifesti = JSON.parse(readFileSync(polku, 'utf8'));
+        manifesti.name = 'Enchorded beta';
+        manifesti.short_name = 'Enchorded β';
+        writeFileSync(polku, JSON.stringify(manifesti, null, 2) + '\n');
+      }
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), swTiedostot(mode)],
   base: './',
+  define: {
+    __KANAVA__: JSON.stringify(kanava(mode)),
+  },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],
   },
-});
+}));
