@@ -6,6 +6,7 @@ import { autoBackupEnabled, setAutoBackupEnabled } from '../lib/sync/autoBackup'
 import { DEFAULT_CLIENT_ID, getDropboxClientIdOverride, setDropboxClientId } from '../lib/sync/dropbox';
 import { getGdriveClientId, setGdriveClientId } from '../lib/sync/gdrive';
 import { KANAVA } from '../lib/nimiavaruus';
+import { PALAUTE_OSOITE, palauteLinkki, tamaTausta } from '../lib/palaute';
 import { BUILD_PVM, COMMIT, pvmAikaleimaksi, VERSIO } from '../lib/versio';
 import ChangelogSheet from './ChangelogSheet';
 import { useDialog } from './useDialog';
@@ -227,6 +228,20 @@ export default function SettingsSheet({
               <button type="button" onClick={() => setMuutokset(true)}>
                 {t('about.whatsNew')}
               </button>
+              {/* Piilossa kunnes palauteosoite on asetettu (`lib/palaute.ts`). */}
+              {PALAUTE_OSOITE && (
+                <a
+                  className="button"
+                  href={palauteLinkki(
+                    PALAUTE_OSOITE,
+                    t('feedback.subject', { version: VERSIO }),
+                    t('feedback.intro'),
+                    tamaTausta(lang),
+                  )}
+                >
+                  {t('feedback.send')}
+                </a>
+              )}
             </div>
           </div>
           <h3 className="settings-group">{t('settings.credits')}</h3>

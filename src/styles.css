@@ -152,7 +152,10 @@ body {
  * 44:ssä (`.icon-button`), ja live-tilan painikkeet ovat omissa mitoissaan,
  * koska niihin osutaan kesken soiton.
  */
-button {
+/* Linkki painikkeen asussa (palautteen `mailto:`): linkki eikä painike, jotta
+   osoite on merkintää eikä selainkutsua komponentissa. */
+button,
+a.button {
   font: inherit;
   font-size: 15px;
   color: inherit;
@@ -165,12 +168,21 @@ button {
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-button:active {
+a.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+button:active,
+a.button:active {
   background: color-mix(in srgb, var(--surface-2) 70%, var(--text) 8%);
 }
 
 /* Näppäimistöllä liikkuvalle näkyvä kehys; hiirellä/kosketuksella ei. */
 button:focus-visible,
+a.button:focus-visible,
 input:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
