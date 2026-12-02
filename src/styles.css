@@ -364,6 +364,34 @@ textarea:focus {
   position: relative;
 }
 
+/* Testiosoitteen merkki: huomioväri, koska kirjasto on eri kuin oikeassa sovelluksessa. */
+/* Rivi venyy kuten otsikko ennen; merkki asemoituu nimen omaan laatikkoon. */
+.brand-rivi {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+}
+
+.brand-pohja {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.kanava-merkki {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0 5px;
+  border: 1px solid var(--danger);
+  border-radius: 999px;
+  color: var(--danger);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 13px;
+  letter-spacing: 0.08em;
+}
+
 .brand-chord::before {
   content: 'Am7';
   content: 'Am7' / '';

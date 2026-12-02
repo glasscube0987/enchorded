@@ -1,8 +1,10 @@
 name: Test and deploy
 
-# Testit ajetaan myös kehityshaaroissa, julkaisu vain mainista. Aiemmin ajo
-# käynnistyi vain mainissa, joten WebKit-kate – jota ei voi ajaa paikallisesti –
-# saatiin vasta samalla hetkellä kun muutos jo julkaistiin oikeaan sovellukseen.
+# Testit ajetaan myös kehityshaaroissa. Oikea sovellus julkaistaan vain
+# mainista; kehityshaara julkaisee testiosoitteen (/beta/), jotta muutosta voi
+# kokeilla puhelimella ennen mainia. Aiemmin ajo käynnistyi vain mainissa, joten
+# WebKit-kate – jota ei voi ajaa paikallisesti – saatiin vasta samalla hetkellä
+# kun muutos jo julkaistiin oikeaan sovellukseen.
 on:
   push:
     branches:
@@ -51,22 +53,65 @@ jobs:
       - name: Browser tests
         run: npm run test:e2e
 
+      # Testiosoite: tämän haaran beta-build. Oma kanta ja välimuisti
+      # (`lib/nimiavaruus.ts`), joten se ei koske oikean sovelluksen lauluihin.
+      - name: Build beta
+        run: npm run build:beta
+
+      # Pages julkaisee yhden kokonaisuuden, joten haaran ajossa oikea
+      # sovellus rakennetaan mainista: haara vaihtaa vain betan.
+      - name: Checkout main for production
+        if: github.ref != 'refs/heads/main'
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          path: prod-src
+
+      - name: Build production from main
+        if: github.ref != 'refs/heads/main'
+        working-directory: prod-src
+        run: npm ci && npm run build
+
+      - name: Assemble site
+        run: |
+          if [ -d prod-src/dist ]; then cp -r prod-src/dist site; else cp -r dist site; fi
+          cp -r dist-beta site/beta
+
       - name: Configure Pages
-        if: github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v6
 
       - uses: actions/upload-pages-artifact@v5
-        if: github.ref == 'refs/heads/main'
         with:
-          path: dist
+          path: site
 
   deploy:
     if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  # Haaran beta julkaistaan /beta/-polkuun. Jos Pages-ympäristön haarasääntö
+  # ei salli haaraa, julkaisu hylätään – testien tulos ei siitä muutu, joten
+  # työ ei kaada ajoa.
+  deploy-beta:
+    if: github.ref != 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}beta/
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5

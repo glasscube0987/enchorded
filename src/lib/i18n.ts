@@ -20,6 +20,7 @@ const DATE_LOCALE: Record<Lang, string> = { en: 'en-GB', fi: 'fi-FI' };
 const en = {
   'app.name': 'Enchorded',
   'app.untitled': 'Untitled',
+  'app.betaHint': 'Test version: its songs are separate from the real app.',
   'common.save': 'Save',
   'common.cancel': 'Cancel',
   'common.delete': 'Delete',
@@ -340,6 +341,7 @@ export const KEYS = Object.keys(en) as Key[];
 const fi: Record<Key, string> = {
   'app.name': 'Enchorded',
   'app.untitled': 'Nimetön',
+  'app.betaHint': 'Testiversio: sen laulut ovat erillään oikeasta sovelluksesta.',
   'common.save': 'Tallenna',
   'common.cancel': 'Peruuta',
   'common.delete': 'Poista',

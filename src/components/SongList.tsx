@@ -21,6 +21,7 @@ import {
 import type { ImportResult } from '../lib/importText';
 import CloudSheet from './CloudSheet';
 import { useRaahaus } from './useRaahaus';
+import { KANAVA } from '../lib/nimiavaruus';
 import { preloadIfNeeded } from '../lib/abcRender';
 import ConfirmSheet from './ConfirmSheet';
 import Icon from './Icon';
@@ -232,7 +233,19 @@ export default function SongList({
           liukuväri on taustana. Se kertoo missä ollaan, eikä toistu muualla
           ettei se kulu. */}
       <header className="topbar home">
-        <Brand name={t('app.name')} />
+        {/* Testiosoitteessa merkki näkyy aina: beta ja oikea sovellus ovat
+            kotiruudulla vierekkäin, ja niissä on eri kirjasto. Merkki on nimen
+            yläpuolella sointua vastapäätä, jottei se katkaise nimeä. */}
+        <div className="brand-rivi">
+          <div className="brand-pohja">
+            <Brand name={t('app.name')} />
+            {KANAVA === 'beta' && (
+              <span className="kanava-merkki" title={t('app.betaHint')}>
+                BETA
+              </span>
+            )}
+          </div>
+        </div>
         <button
           className="icon-button"
           onClick={() => setSettingsOpen(true)}
