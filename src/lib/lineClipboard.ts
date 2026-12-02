@@ -12,8 +12,9 @@
  */
 import { isMelody } from './melody';
 import type { LyricLine } from './types';
+import { avain } from './nimiavaruus';
 
-const STORAGE_KEY = 'sanoittaja.lineClipboard';
+const STORAGE_KEY = avain('lineClipboard');
 
 /**
  * Kelpaako luettu arvo riviksi.

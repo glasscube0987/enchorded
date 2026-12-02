@@ -10,8 +10,9 @@
  * eikä kannassa – samoin kuin kieli ja laululistan järjestys.
  */
 import type { Notation } from './chords';
+import { avain } from './nimiavaruus';
 
-const STORAGE_KEY = 'sanoittaja.notation';
+const STORAGE_KEY = avain('notation');
 
 /** Oletus on `B`, jolloin sovelluksen käytös säilyy ennallaan kaikille. */
 export const DEFAULT_NOTATION: Notation = 'B';

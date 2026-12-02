@@ -20,8 +20,9 @@
  * Laitekohtainen näyttöasetus, ei laulun tietoa, joten se asuu localStoragessa
  * eikä kannassa – samoin kuin kieli, merkintätapa ja laululistan järjestys.
  */
+import { avain } from './nimiavaruus';
 
-const STORAGE_KEY = 'sanoittaja.lyricSize';
+const STORAGE_KEY = avain('lyricSize');
 
 /** Oletus on entinen kiinteä koko, jolloin käytös säilyy ennallaan kaikille. */
 export const DEFAULT_LYRIC_SIZE = 16;

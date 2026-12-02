@@ -9,12 +9,13 @@
  * Laitekohtainen näyttöasetus, ei laulun tietoa, joten se asuu localStoragessa
  * kuten kieli ja sointumerkintä.
  */
+import { avain } from './nimiavaruus';
 
 export type Theme = 'system' | 'light' | 'dark';
 
 export const THEMES: Theme[] = ['system', 'light', 'dark'];
 
-const STORAGE_KEY = 'sanoittaja.theme';
+const STORAGE_KEY = avain('theme');
 
 /** Pohjavärit selaimen palkille; samat kuin tyylitiedoston `--bg`. */
 export const THEME_BG = { light: '#f2f5f6', dark: '#0d1b2b' } as const;

@@ -5,8 +5,9 @@
  * aiemman nimen kansioon "Sanoittaja", jos se on jo olemassa.
  */
 import type { CloudProvider } from './provider';
+import { avain } from '../nimiavaruus';
 
-const CLIENT_ID_KEY = 'sanoittaja.gdrive.clientId';
+const CLIENT_ID_KEY = avain('gdrive.clientId');
 const SCOPE = 'https://www.googleapis.com/auth/drive.file';
 
 let accessToken: string | null = null;

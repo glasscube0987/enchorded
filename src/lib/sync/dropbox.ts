@@ -10,6 +10,7 @@
  */
 import type { CloudProvider } from './provider';
 import { isBackupFileName } from './exportFile';
+import { avain } from '../nimiavaruus';
 
 /**
  * Sovelluksen oma Dropbox-sovellus. PKCE-kulussa client id on tarkoitettu
@@ -18,11 +19,11 @@ import { isBackupFileName } from './exportFile';
  */
 export const DEFAULT_CLIENT_ID = 'gvl73tnz8a7by9s';
 
-const CLIENT_ID_KEY = 'sanoittaja.dropbox.clientId';
-const TOKEN_KEY = 'sanoittaja.dropbox.token';
-const REFRESH_KEY = 'sanoittaja.dropbox.refresh';
-const EXPIRES_KEY = 'sanoittaja.dropbox.expires';
-const VERIFIER_KEY = 'sanoittaja.dropbox.verifier';
+const CLIENT_ID_KEY = avain('dropbox.clientId');
+const TOKEN_KEY = avain('dropbox.token');
+const REFRESH_KEY = avain('dropbox.refresh');
+const EXPIRES_KEY = avain('dropbox.expires');
+const VERIFIER_KEY = avain('dropbox.verifier');
 
 const TOKEN_URL = 'https://api.dropboxapi.com/oauth2/token';
 

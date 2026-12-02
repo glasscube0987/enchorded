@@ -6,12 +6,13 @@
  */
 import type { Lang } from './i18n';
 import type { Song } from './types';
+import { avain } from './nimiavaruus';
 
 export type SortOrder = 'edited' | 'az' | 'za';
 
 export const SORT_ORDERS: SortOrder[] = ['edited', 'az', 'za'];
 
-const STORAGE_KEY = 'sanoittaja.sort';
+const STORAGE_KEY = avain('sort');
 
 /**
  * Aakkostus käyttöliittymän kielellä.

@@ -11,8 +11,9 @@
  *
  * Laitekohtainen arvo localStoragessa, kuten kieli ja merkintätapa.
  */
+import { avain } from '../nimiavaruus';
 
-const STORAGE_KEY = 'sanoittaja.device';
+const STORAGE_KEY = avain('device');
 
 /** Nimeen kelpaavat merkit: tiedostonimi kulkee pilven polkuna. */
 const SALLITUT = /[^A-Za-z0-9-]/g;

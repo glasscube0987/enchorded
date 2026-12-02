@@ -17,6 +17,7 @@ import {
 import type { Annotation, Recording, Setlist, Song } from '../types';
 import { deviceName } from './device';
 import { chooseRecord } from './merge';
+import { avain } from '../nimiavaruus';
 
 interface ExportedRecording extends Omit<Recording, 'blob'> {
   dataBase64: string;
@@ -249,7 +250,7 @@ export function formatSize(bytes: number, lang: 'en' | 'fi' = 'en'): string {
   return `${Math.max(1, Math.round(bytes / 1024))} ${lang === 'fi' ? 'kt' : 'kB'}`;
 }
 
-const LAST_BACKUP_KEY = 'sanoittaja.lastBackup';
+const LAST_BACKUP_KEY = avain('lastBackup');
 
 /** Milloin varmuuskopio viimeksi tehtiin, tai null jos ei koskaan. */
 export function lastBackupAt(): number | null {

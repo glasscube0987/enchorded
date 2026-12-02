@@ -7,8 +7,9 @@
  * puuttuvat taulut koskematta olemassa olevaan dataan.
  */
 import type { Annotation, Recording, Setlist, Song } from './types';
+import { KANNAN_NIMI } from './nimiavaruus';
 
-const DB_NAME = 'sanoittaja';
+const DB_NAME = KANNAN_NIMI;
 export const DB_VERSION = 2;
 
 let dbPromise: Promise<IDBDatabase> | null = null;

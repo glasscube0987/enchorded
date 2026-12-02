@@ -8,6 +8,7 @@
  */
 import { TEXT_FONTS } from './annotate';
 import type { TextFont } from './types';
+import { avain } from './nimiavaruus';
 
 export interface LiveSettings {
   /** Vierityksen nopeus pikseleinä sekunnissa. */
@@ -55,7 +56,7 @@ export const DEFAULT_LIVE: LiveSettings = {
   textBoxed: false,
 };
 
-const STORAGE_KEY = 'sanoittaja.live';
+const STORAGE_KEY = avain('live');
 
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));

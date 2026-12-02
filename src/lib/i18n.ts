@@ -7,13 +7,14 @@
  * Näin kielen voi vaihtaa milloin tahansa ilman datamuunnoksia.
  */
 import { createContext, useContext } from 'react';
+import { avain } from './nimiavaruus';
 
 export type Lang = 'en' | 'fi';
 
 export const LANGS: Lang[] = ['en', 'fi'];
 export const LANG_NAMES: Record<Lang, string> = { en: 'English', fi: 'Suomi' };
 
-const STORAGE_KEY = 'sanoittaja.lang';
+const STORAGE_KEY = avain('lang');
 const DATE_LOCALE: Record<Lang, string> = { en: 'en-GB', fi: 'fi-FI' };
 
 const en = {

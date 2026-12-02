@@ -15,10 +15,11 @@ import {
   formatSize,
   markBackupTaken,
 } from './exportFile';
+import { avain } from '../nimiavaruus';
 
-const ENABLED_KEY = 'sanoittaja.autoBackup';
-const CHANGED_KEY = 'sanoittaja.libraryChanged';
-const CLOUD_AT_KEY = 'sanoittaja.autoBackup.at';
+const ENABLED_KEY = avain('autoBackup');
+const CHANGED_KEY = avain('libraryChanged');
+const CLOUD_AT_KEY = avain('autoBackup.at');
 
 /** Kuinka usein taustakopio korkeintaan otetaan. */
 export const AUTO_BACKUP_INTERVAL_MS = 6 * 3_600_000;
