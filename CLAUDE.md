@@ -18,6 +18,7 @@ npm run test:watch          # sama vahtitilassa
 npm run test:e2e:chromium   # selaintestit vain Chromiumilla
 npm run test:e2e            # chromium + webkit
 npm run build               # tsc --noEmit && vite build -> dist/
+npm run build:beta          # testiversio -> dist-beta/ (oma kanta ja avaimet)
 npm run preview             # tuotantobuildin esikatselu
 ```
 
@@ -94,7 +95,11 @@ kerrallaan** työkalun mukaan – muuten kynällä ei voisi piirtää kentän p�
 Kentän sijainti ja koko ovat em-yksiköitä suoraan CSS:ssä, joten selain latoo ne
 eikä mitään mitata; leveyttä ei talleteta. Pyyhekumi koskee **vain vetoihin**:
 kirjoitettua ei voi piirtää takaisin. `kind` puuttuu vanhoista tietueista, ja
-sen puuttuminen tarkoittaa vetoa.
+sen puuttuminen tarkoittaa vetoa. Kenttä tallentuu kantaan jo syntyessään, ja
+jokainen tallennus herättää kannan uudelleenluvun – siksi **kirjoitettava kenttä
+on näytön omaisuutta** (`pidaMuokattava`, `useAnnotations(songId, editing)`).
+Ilman sitä myöhässä palannut luku korvasi kentän tyhjällä kantaversiolla, ja
+«capo 3» tallentui muotoon «apo 3».
 
 **Sanoitusrivin ja sointurivin fonttikoko on yksi ja sama.** Sointujen sijainti
 lasketaan `ch`-yksiköllä, joka on elementin oman fontin merkkileveys, joten eri
@@ -345,7 +350,23 @@ vaikka se ei käytä kumpaakaan. Ilman niitä vanha piirtokerros lukisi
 
 **i18n.** Kaikki näkyvä teksti kulkee `t()`:n kautta, ja uusi avain lisätään
 **molempiin** kielitauluihin (`lib/i18n.ts`). Osiot tallentuvat kielineutraalina
-lajina, joten kielen voi vaihtaa laulujen muuttumatta.
+lajina, joten kielen voi vaihtaa laulujen muuttumatta. Kaksi seurausta:
+
+- **Logiikka ei kirjoita lauseita.** `lib/sync` heitti virheensä suomeksi, ja
+  ne näkyivät sellaisinaan englanninkieliselle käyttäjälle. Virhe on nyt
+  `SyncVirhe(koodi, arvot)` (`lib/sync/virhe.ts`), ja näkymä kääntää sen
+  `virheTeksti(err, t)`:llä; yksikkötesti kieltää `new Error(` koko
+  hakemistossa.
+- **Muutosloki on ainoa poikkeus** (`lib/muutokset.ts`): kerran kirjoitettava
+  proosa, jonka rivit ovat merkinnässä kummallakin kielellä eivätkä avaimina.
+  Testi vaatii yhtä monta riviä kummallekin kielelle ja että uusin merkintä on
+  `package.json`in versio.
+
+**Versio nousee eristä**: erä nostaa minoria, korjausjulkaisu patchia. Vite
+kirjoittaa sovellukseen version, commitin ja build-päivän (`lib/versio.ts`),
+ja ne näkyvät asetusten Tietoja-osiossa ja palautteessa. Commit otetaan gitistä
+eikä `GITHUB_SHA`sta: haaran ajossa tuotannon build tehdään `main`in
+tarkistuksesta.
 
 ## Kirjoitusasu
 
@@ -408,6 +429,19 @@ Kuvakaappaukset ovat löytäneet toistuvasti vikoja, joita testit eivät näe
 riville kiertyvä työkalurivi). Käyttöliittymää muuttaessa kannattaa ottaa
 kuvakaappaus puhelimen koolla.
 
+**Testiversiolla on oma tallennus.** Kaikki github.io-osoitteet ovat sama
+alkuperä, joten `/sanoittaja/beta/` jakaisi muuten oikean sovelluksen kannan ja
+asetukset. `vite build --mode beta` asettaa kanavan (`lib/nimiavaruus.ts`), ja
+beta käyttää kantaa `sanoittaja-beta` ja avaimia `sanoittaja-beta.*`. Siksi
+**avainta ei kirjoiteta literaalina** vaan `avain('nimi')`, ja uusi avain
+lisätään `nimiavaruus.test.ts`:n luetteloon – testi vartioi, että oikean
+sovelluksen nimet pysyvät tavulleen ennallaan. Service workerin välimuisti on
+samasta syystä kanavan etuliitteellä, ja `activate` poistaa vain oman
+kanavansa vanhat välimuistit sekä `/assets/`-tiedostot joita julkaisu ei enää
+sisällä (lista kirjoitetaan buildissa `sw.js`:ään); aiemmin se poisti kaikki
+muut välimuistit ja olisi pyyhkinyt toisen kanavan. Varmuuskopion tunniste
+`app: 'sanoittaja'` ja tapahtumien nimet eivät ole tallennusta eivätkä muutu.
+
 **Nimi vaihtui, tallennus ei.** Sovellus on käyttäjälle Enchorded
 (`app.name`, `index.html`, manifesti, varmuuskopion tiedostonimi), mutta
 kannan nimi, localStorage-avaimet (`sanoittaja.*`), repo, osoite ja
@@ -428,8 +462,14 @@ lisättyä kuvaketta – se vaatii sovelluksen lisäämisen uudelleen.
 ## Julkaisu
 
 Push `main`-haaraan ajaa testit ja julkaisee GitHub Pagesiin
-(`.github/workflows/deploy.yml`). `deploy` on `needs: build`, joten punainen ajo
-ei julkaise mitään. Sama ajo käynnistyy myös `claude/**`-haaroissa **ilman
-julkaisua**: WebKit-kate saadaan siis ennen kuin muutos viedään `main`iin.
+(`.github/workflows/deploy.yml`) oikean sovelluksen juureen ja testiversion
+`/beta/`-polkuun. `deploy` on `needs: build`, joten punainen ajo ei julkaise
+mitään. Sama ajo käynnistyy myös `claude/**`-haaroissa: testit ajetaan
+(WebKit-kate ennen `main`ia), ja vihreästä ajosta julkaistaan **beta = haara**
+ja juureen `main`in build ennallaan – haaraa ei koskaan julkaista oikeaksi
+sovellukseksi. Pages-julkaisu korvaa koko sivuston, joten haara ja `main`
+kuuluvat samaan `concurrency`-ryhmään. Haaran julkaisu vaatii
+`github-pages`-ympäristön haarasäännön (`claude/*`); ilman sitä `deploy-beta`
+hylätään, mutta se on `continue-on-error` eikä punaa ajoa.
 
 Mitä tehdään seuraavaksi ja miksi siinä järjestyksessä: `SUUNNITELMA.md`.

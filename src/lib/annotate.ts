@@ -22,7 +22,7 @@
  * ulkopuolelle: iso ympyrä kertosäkeen ympärillä on yksi veto eikä katkea.
  */
 
-import type { TextFont } from './types';
+import type { Annotation, TextFont } from './types';
 
 export interface Box {
   left: number;
@@ -340,4 +340,25 @@ export const DRAG_SLOP = 0.35;
 /** Tyhjä tai pelkkää tyhjämerkkiä oleva kenttä ei ole merkintä vaan roska. */
 export function isBlank(text: string): boolean {
   return text.trim().length === 0;
+}
+
+/**
+ * Kannasta luettu merkintälista, jossa kirjoitettavana oleva kenttä pysyy
+ * näytön versiona.
+ *
+ * Kenttä tallennetaan kantaan jo syntyessään, ja tallennus herättää kannan
+ * uudelleenluvun. Jos luku palasi vasta ensimmäisen kirjoitetun merkin
+ * jälkeen, se korvasi kentän tyhjällä kantaversiolla ja merkki katosi:
+ * «capo 3» tallentui muotoon «apo 3». Näkyi hitaalla koneella (WebKit-testi
+ * CI:ssä), ja hitaalla puhelimella sama voi osua käyttäjään. Kirjoitettava
+ * kenttä on siksi näytön omaisuutta kunnes kirjoitus päättyy; puuttuessaan
+ * kannasta (luonnin tallennus kesken) se lisätään loppuun.
+ */
+export function pidaMuokattava(kannasta: Annotation[], naytolla: Annotation[], id: string | null): Annotation[] {
+  if (!id) return kannasta;
+  const oma = naytolla.find((n) => n.id === id);
+  if (!oma) return kannasta;
+  return kannasta.some((n) => n.id === id)
+    ? kannasta.map((n) => (n.id === id ? oma : n))
+    : [...kannasta, oma];
 }

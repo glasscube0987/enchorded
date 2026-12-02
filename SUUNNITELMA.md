@@ -9,7 +9,8 @@ sanoituslaput, jotka toimivat lavalla, ja omat laulut, jotka pysyvät tallessa.
 
 Päivitetty 2.12.2026: järjestys uusittu erästä 5 eteenpäin markkinakatsauksen
 perusteella. Erät 1–4 ennallaan. (1.12.2026: erät 3a, 3b ja 4 tehty; sen
-jälkeen myös settilistan raahausjärjestys ja oma PDF-vienti.)
+jälkeen myös settilistan raahausjärjestys ja oma PDF-vienti. 2.12.2026: erä 5
+tehty haarassa, versio 0.5.0.)
 
 ## Järjestys
 
@@ -20,7 +21,7 @@ jälkeen myös settilistan raahausjärjestys ja oma PDF-vienti.)
 | 3a | Visuaalinen järjestelmä «Iltarusko» | tehty |
 | 3b | Käytön rakenne: lista, soinnun lisäys, lakanat | tehty |
 | 4 | Melodiat nuotteina ja tabina | tehty |
-| 5 | Betan edellytykset: versio, palaute, testiosoite, ensikäyttö | |
+| 5 | Betan edellytykset: versio, palaute, testiosoite, ensikäyttö | tehty |
 | 6 | ChordPro-tuonti ja -vienti (`docs/era-6-chordpro.md`) | |
 | 7 | Lavan perusvarusteet: polkimet, tempo ja kestot, laulun jakaminen | |
 | 8 | Beta oikeilla muusikoilla | |
@@ -219,7 +220,40 @@ syöttönäkymässä: kielet × kohdat, napautus ja nauhan numero.
 > ladattaisiin vain lauluille joissa on nuotteja. Oma nuottiladonta
 > (palkitus, välistys, etumerkit) on iso työ, jota ei suositella.
 
-## 5. Betan edellytykset
+## 5. Betan edellytykset — tehty
+
+**Tehty (erä 5, versio 0.5.0):**
+
+- **Testiosoite** `/sanoittaja/beta/` omalla kannalla ja avaimilla
+  (`sanoittaja-beta`), omalla kotiruudun nimellä ja BETA-merkillä. Haaran push
+  julkaisee betan, `main` molemmat. Oikean sovelluksen tallennuksen nimet eivät
+  muuttuneet, ja yksikkötesti vartioi sitä.
+- **Versio ja muutosloki** asetusten Tietoja-osiossa (versio, commit, päivä);
+  muutosloki kaksikielisenä tiedostona.
+- **Palaute sähköpostilla** asetuksista ja kaatumisnäkymästä, versio ja laite
+  valmiina viestissä. Painike on piilossa kunnes osoite on asetettu.
+- **Ensikäyttö**: esimerkkilaulu tyhjään kirjastoon (pyydettäessä) ja
+  asennusohje iOS:lle ja Androidille; iOS-ohje varoittaa, että kotiruudun
+  sovelluksella on oma kirjastonsa.
+- **Laulun monistus** merkintöineen; nauhoitteet jäävät alkuperäiseen.
+- **Velka**: service worker siivoaa vanhat tiedostot ja pysyy omassa
+  kanavassaan; `lib/sync`:n virheet ovat koodeja ja käännetään; epävakaista
+  testeistä yksi oli oikea vika (kirjoitettava tekstikenttä menetti
+  ensimmäisen merkkinsä, kun kannan luku palasi myöhässä) ja kaksi
+  testin ajoitusvirhettä.
+
+**Avoinna erän jälkeen:**
+
+- **Palauteosoite** puuttuu; se asetetaan `src/lib/palaute.ts`:ään.
+- **iOS 26:n asennuspolku** (Jaa-painike •••-valikon takana) on tarkistettava
+  oikealla iPhonella, samoin asennusohjeen sanamuoto suomeksi.
+- **Haaran beta-julkaisu** vaatii `github-pages`-ympäristön haarasäännön
+  (`claude/*`), ja betan Dropbox-kirjautuminen paluuosoitteen
+  `…/sanoittaja/beta/`.
+- **Käyttötilasto** jätettiin tästä erästä tarkoituksella pois: palvelu ja
+  tietosuojaseloste päätetään ennen erää 8.
+
+Alla alkuperäinen suunnitelma.
 
 Pieni erä, jonka jälkeen sovelluksen voi antaa vieraalle ihmiselle. Kaikki
 kohdat on mainittu aiemmin tässä tiedostossa, mutta ne eivät kuuluneet mihinkään
@@ -362,12 +396,13 @@ Ei järjestyksessä, eikä ennen kuin maksavia käyttäjiä on:
   Apple Pencil -viat ovat löytyneet vain käsin.
 - **Viat ja ideat GitHub Issuesiin**, ei keskusteluun.
 
+- **Testiversio ennen `main`ia.** Haaran push julkaisee sen
+  `/sanoittaja/beta/`-osoitteeseen omalla kirjastollaan; muutos kokeillaan
+  puhelimella siellä, ja `main` päivittää oikean sovelluksen.
+- **Erä nostaa versiota ja kirjoittaa muutoslokin** (`lib/muutokset.ts`).
+
 Vielä tekemättä:
 
-- **Erillinen testiosoite.** Nyt `main` julkaisee suoraan siihen sovellukseen,
-  jossa oikeat laulut ovat. Haara-CI kaventaa riskiä, mutta ei korvaa paikkaa
-  jossa muutosta voi kokeilla puhelimella ennen julkaisua. → erä 5
-- **Versionumero ja muutosloki.** → erä 5
 - **Linteri.** Ei erään sidottu; otetaan käyttöön kun jokin erä joka tapauksessa
   koskee työkaluihin.
 
@@ -403,32 +438,21 @@ Vielä tekemättä:
 - **Varmuuskopio pakkaa äänet base64:nä yhteen JSON-tiedostoon.** Kasvaa
   nopeasti; äänitiedostojen liittäminen pahentaa tilannetta.
 - **Poistot eivät leviä laitteelta toiselle**: poistettu laulu palaa tuonnissa.
-- **Epävakaat selaintestit**: `live-ohjaimet.spec.ts` («Valmis kesken
-  kirjoituksen…»), `rivitys.spec.ts` (tekstikentän siirto taitetulla rivillä)
-  ja `tyokalurivi.spec.ts` (WebKit) kaatuvat satunnaisesti kuormassa myös
-  ilman muutoksia. CI:n uusinta peittää ne, mutta ne voivat pysäyttää
-  julkaisun.
 - **PDF:n kirjasimet ovat vakiokirjasimia** (Courier, Helvetica), eivät
   sovelluksen omia, ja muut kuin WinAnsi-merkit korvautuvat «?»:llä. Omien
   kirjasinten upotus vaatisi TrueType-alijoukon tekemisen.
-- **Service worker ei siivoa vanhoja tiedostoja** ennen välimuistin nimen
-  vaihtoa, joten jokainen julkaisu jättää edellisen nuottikirjaston (~500 kt)
-  laitteelle.
 - **Tagin lisäys nostaa laulun muokkausaikaa**, joten se voi yhdistämisessä
   voittaa toisella laitteella tehdyn sanoitusmuokkauksen. Koko tietueen tason
   sääntö, sama kuin transponoinnissa.
-- **`lib/sync`:n virheilmoitukset ovat kovakoodattua suomea** ja näkyvät
-  sellaisinaan englanninkieliselle käyttäjälle.
 - **`LiveView.tsx` on 750 riviä ja `styles.css` 1 800 riviä yhdessä
   tiedostossa.** Ei kiireellinen; pilkotaan kun niihin seuraavan kerran
   kosketaan (erä 2 ja 3).
 - **iOS-Safarilla todentamatta**: blobin tallennus kantaan, näppäimistön
   käsittely ja Dropbox-luvat on testattu vain CI:n WebKitillä tai ei lainkaan.
 
-Velan sijoitus eriin: epävakaat testit, service workerin siivous ja
-`lib/sync`:n suomi → erä 5. Poistojen leviäminen, tagin ja muokkausajan
+Velan sijoitus eriin: poistojen leviäminen, tagin ja muokkausajan
 sekoittuminen sekä base64-äänet → erä 9. iOS-Safarilla todentamatta olevat
 kohdat → testataan oikeilla laitteilla ennen erää 8 ja uudelleen erässä 10.
 
 Aiemmin sovittua, vielä tekemättä: äänitiedoston liittäminen lauluun (→ erä
-11), laulun monistus ja ohje kotiruudulle asentamiseen (→ erä 5).
+11).

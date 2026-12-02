@@ -83,8 +83,11 @@ export default function LiveView({ songs, index, onIndexChange, onClose, onSongC
   const scrollRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
 
-  /* Merkinnät luetaan laulukohtaisesti: setissä selattaessa vaihtuvat mukana. */
-  const [notes, setNotes] = useAnnotations(song.id);
+  /** Kenttä, jota kirjoitetaan. Vain yksi kerrallaan. */
+  const [editing, setEditing] = useState<string | null>(null);
+  /* Merkinnät luetaan laulukohtaisesti: setissä selattaessa vaihtuvat mukana.
+     Kirjoitettava kenttä kulkee mukana, jottei kannan luku korvaa sitä. */
+  const [notes, setNotes] = useAnnotations(song.id, editing);
   const [tool, setTool] = useState<DrawTool>({
     active: false,
     mode: 'pen',
@@ -101,8 +104,6 @@ export default function LiveView({ songs, index, onIndexChange, onClose, onSongC
     textItalic: initial.textItalic,
     textBoxed: initial.textBoxed,
   });
-  /** Kenttä, jota kirjoitetaan. Vain yksi kerrallaan. */
-  const [editing, setEditing] = useState<string | null>(null);
   /*
    * Näppäimistön peittämä osuus. iOS ei kutista asetteluikkunaa, joten ilman
    * tätä koko live-näkymä – ja sen mukana työkalupalkki, jolla kenttä

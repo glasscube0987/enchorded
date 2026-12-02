@@ -9,6 +9,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
+import { pidaMuokattava } from './annotate';
 import { ANNOTATIONS_EVENT, listAnnotations } from './db';
 import { guard } from './failures';
 import type { Annotation } from './types';
@@ -18,8 +19,15 @@ import type { Annotation } from './types';
  * näkymä voi näyttää vedon heti eikä vasta kannan kierroksen jälkeen; kanta
  * korjaa tilan perässä.
  */
-export function useAnnotations(songId: string): [Annotation[], Dispatch<SetStateAction<Annotation[]>>] {
+export function useAnnotations(
+  songId: string,
+  /** Kirjoitettavana oleva kenttä: kannan luku ei korvaa sitä (`pidaMuokattava`). */
+  muokattava: string | null = null,
+): [Annotation[], Dispatch<SetStateAction<Annotation[]>>] {
   const [notes, setNotes] = useState<Annotation[]>([]);
+  /* Viitteessä, koska kuuntelija rakennetaan kerran laulua kohti. */
+  const muokattavaRef = useRef(muokattava);
+  muokattavaRef.current = muokattava;
   /* Ensimmäinen luku laulua kohti siivoaa orvot tyhjät kentät; myöhemmät
      luvut eivät, koska juuri syntynyt kenttä on vielä tyhjä. */
   const ensimmainen = useRef(true);
@@ -27,7 +35,12 @@ export function useAnnotations(songId: string): [Annotation[], Dispatch<SetState
   const lue = useCallback(() => {
     const siivoa = ensimmainen.current;
     ensimmainen.current = false;
-    guard('read', listAnnotations(songId, siivoa).then(setNotes));
+    guard(
+      'read',
+      listAnnotations(songId, siivoa).then((kannasta) =>
+        setNotes((naytolla) => pidaMuokattava(kannasta, naytolla, muokattavaRef.current)),
+      ),
+    );
   }, [songId]);
 
   useEffect(() => {

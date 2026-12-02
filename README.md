@@ -207,9 +207,23 @@ demoja puhelimella ja vie kaikki pilveen.
   vaakavieritystä. Ponnahdukset pysyvät kapeina, koska leveä lomake on
   hankalampi käyttää kuin kapea.
 
+- **Ensikäyttö** – tyhjään kirjastoon voi lisätä esimerkkilaulun (intro
+  kertausmerkein, sointu keskellä sanaa, kertosäe), ja kirjaston yläreuna
+  neuvoo kotiruudulle asentamisessa iPhonella ja Androidilla.
+- **Laulun monistus** – kopio saa sanat, soinnut, melodiat ja merkinnät;
+  nauhoitteet jäävät alkuperäiseen.
+- **Versio ja muutosloki** – asetusten Tietoja-osiossa. Palaute lähetetään
+  sähköpostilla samasta osiosta, versio ja laite valmiina viestissä (painike
+  näkyy kun palauteosoite on asetettu, `src/lib/palaute.ts`).
+
 **Sovellus verkossa:** <https://glasscube0987.github.io/sanoittaja/> – avaa puhelimen
 selaimella ja valitse ”Lisää Koti-valikkoon / aloitusnäytölle”, niin äppi asentuu kuin
 natiivisovellus ja toimii myös offline.
+
+**Testiversio:** <https://glasscube0987.github.io/sanoittaja/beta/> – sama sovellus
+tulevilla muutoksilla. Sillä on **oma kirjastonsa**, erillään oikeasta
+sovelluksesta, joten siellä kokeillut laulut eivät sekoitu oikeisiin. Kotiruudulle
+asennettuna se näkyy nimellä «Enchorded β», ja yläpalkissa on BETA-merkki.
 
 ## Kehitys
 
@@ -219,6 +233,7 @@ npm run dev        # kehityspalvelin
 npm test           # yksikkötestit (vitest)
 npm run test:e2e   # selaintestit (playwright, chromium + webkit)
 npm run build      # tyyppitarkistus + tuotantobuild -> dist/
+npm run build:beta # testiversion build -> dist-beta/ (oma kanta ja avaimet)
 npm run preview    # tuotantobuildin esikatselu
 ```
 
@@ -230,7 +245,12 @@ palvelinta ei tarvitse käynnistää käsin. Pelkän Chromiumin ajaa
 ## Julkaisu
 
 Jokainen push `main`-haaraan ajaa testit, buildaa sovelluksen ja julkaisee sen
-GitHub Pagesiin automaattisesti (`.github/workflows/deploy.yml`). `npm run build`
+GitHub Pagesiin automaattisesti (`.github/workflows/deploy.yml`): oikea
+sovellus juureen ja testiversio `/beta/`-polkuun, molemmat `main`ista.
+`claude/**`-haaran push julkaisee testiversioksi **haaran** ja jättää oikean
+sovelluksen `main`in buildiksi, joten muutoksen voi kokeilla puhelimella ennen
+kuin se viedään `main`iin. Haaran julkaisu vaatii, että `github-pages`-ympäristön
+sallittuihin haaroihin on lisätty `claude/*`. `npm run build`
 tuottaa staattisen `dist/`-kansion, jonka voi halutessaan julkaista myös mihin tahansa
 muuhun HTTPS-palveluun (Netlify, Cloudflare Pages…). HTTPS vaaditaan, jotta mikrofoni
 ja PWA-asennus toimivat puhelimessa.
@@ -257,7 +277,8 @@ Asetuskentän täyttäminen ohittaa sisäänrakennetun tunnuksen.
    ja vienti kaatuu `missing_scope`-virheeseen.
 5. **Settings**-välilehti → **Redirect URIs**: lisää äpin osoite *täsmälleen*
    sellaisena kuin se on osoiterivillä, päättävä kauttaviiva mukaan lukien:
-   `https://glasscube0987.github.io/sanoittaja/`. Sovellus lähettää
+   `https://glasscube0987.github.io/sanoittaja/` (ja testiversiolle
+   `https://glasscube0987.github.io/sanoittaja/beta/`). Sovellus lähettää
    `window.location.origin + window.location.pathname`, ja Dropbox vaatii
    merkintarkan osuman.
 6. Kopioi **App key** ja syötä se äpin pilviasetuksiin.

@@ -250,10 +250,13 @@ test('setti säilyy uudelleenlatauksen yli', async ({ page }) => {
   await avaaMonta(page, BIISIT);
   await luoSetti(page, 'Keikka');
   await lisaaLauluja(page, ['Kolmas', 'Toinen']);
+  /* Kanta kirjoitetaan taustalla; uudelleenlataus kesken kirjoituksen
+     katkaisisi sen. CI:n kuormassa niin kävi. */
+  await expect.poll(() => tallennettuJarjestys(page)).toEqual(['Kolmas', 'Toinen']);
 
   await page.reload();
   await page.getByRole('button', { name: 'Keikka', exact: true }).click();
-  expect(await nimet(page)).toEqual(['Kolmas', 'Toinen']);
+  await expect.poll(() => nimet(page)).toEqual(['Kolmas', 'Toinen']);
 });
 
 test('jo setissä olevaa laulua ei voi lisätä toiseen kertaan', async ({ page }) => {

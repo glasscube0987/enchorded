@@ -270,6 +270,39 @@ test('napautus kentän päällä avaa sen muokattavaksi', async ({ page }) => {
   await expect(kirjoitettava(page)).toHaveValue('capo 3');
 });
 
+/*
+ * Kenttä tallentuu kantaan jo syntyessään, ja tallennus herättää kannan
+ * uudelleenluvun. Hitaalla koneella luku palasi ensimmäisen merkin jälkeen ja
+ * korvasi kentän tyhjällä kantaversiolla: «capo 3» tallentui muotoon «apo 3»
+ * (WebKit CI:ssä). Testi herättää luvun itse kesken kirjoituksen ja odottaa
+ * sen loppuun, jolloin ajoitus ei ole sattuman varassa.
+ */
+test('kannan uudelleenluku kesken kirjoituksen ei hävitä kirjoitettua', async ({ page }) => {
+  await avaaLive(page);
+  await tekstiTila(page);
+  const { x, y } = await rivinKohta(page);
+  await napauta(page, x, y);
+  await expect(kirjoitettava(page)).toBeFocused();
+  await page.keyboard.type('c');
+
+  await page.evaluate(
+    (versio) =>
+      new Promise<void>((resolve) => {
+        window.dispatchEvent(new Event('sanoittaja:annotations'));
+        // Oma luku samaan kantaan valmistuu sovelluksen luvun jälkeen.
+        const req = indexedDB.open('sanoittaja', versio);
+        req.onsuccess = () => {
+          const get = req.result.transaction('annotations').objectStore('annotations').getAll();
+          get.onsuccess = () => requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        };
+      }),
+    DB_VERSION,
+  );
+  await expect(kirjoitettava(page)).toHaveValue('c');
+  await page.keyboard.type('apo 3');
+  await expect(kirjoitettava(page)).toHaveValue('capo 3');
+});
+
 test('kosketus kirjoitettavaan kenttään ei päätä kirjoitusta', async ({ page }) => {
   /*
    * Kentän kosketus kuplii kerrokselle, joka tulkitsee napautuksen lopetukseksi.

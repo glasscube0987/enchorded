@@ -10,6 +10,7 @@ import {
   inkColor,
   isBlank,
   pathData,
+  pidaMuokattava,
   simplify,
   STROKE_WIDTH,
   STROKE_WIDTHS,
@@ -21,6 +22,7 @@ import {
   toPixels,
   toPoints,
 } from './annotate';
+import type { Annotation, TextAnnotation } from './types';
 
 /** Rivi ruudun kohdassa (100, 200), fonttikoko 20 px. */
 const rivi = { left: 100, top: 200, em: 20 };
@@ -353,5 +355,27 @@ describe('inkColor', () => {
 
   it('tuntematon väri sellaisenaan', () => {
     expect(inkColor('#123456')).toBe('#123456');
+  });
+});
+
+describe('pidaMuokattava', () => {
+  const kentta = (id: string, text: string): TextAnnotation => ({
+    kind: 'text', id, songId: 's', lineId: 'l', color: '#fff', unit: 'em', createdAt: 1,
+    x: 0, y: 0, text, size: 1, font: 'sans', bold: false, italic: false, boxed: false, points: [], width: 0,
+  });
+  const veto: Annotation = { id: 'v', songId: 's', lineId: 'l', color: '#fff', unit: 'em', createdAt: 1, width: 0.1, points: [0, 0] };
+
+  it('kirjoitettava kenttä pysyy näytön versiona, muut tulevat kannasta', () => {
+    const kannasta = [veto, kentta('k', '')];
+    const naytolla = [kentta('k', 'c')];
+    expect(pidaMuokattava(kannasta, naytolla, 'k')).toEqual([veto, kentta('k', 'c')]);
+  });
+
+  it('kannasta vielä puuttuva kirjoitettava kenttä säilyy', () => {
+    expect(pidaMuokattava([veto], [kentta('k', 'ca')], 'k')).toEqual([veto, kentta('k', 'ca')]);
+  });
+
+  it('ilman kirjoitusta kanta voittaa', () => {
+    expect(pidaMuokattava([kentta('k', 'kanta')], [kentta('k', 'näyttö')], null)).toEqual([kentta('k', 'kanta')]);
   });
 });

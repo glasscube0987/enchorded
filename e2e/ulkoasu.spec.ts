@@ -62,7 +62,10 @@ async function avaaLive(page: Page): Promise<void> {
   await page.waitForSelector('.live-view .sheet-line');
 }
 
-function vedonVari(page: Page): Promise<string> {
+/* Merkinnät luetaan kannasta lehden piirtämisen jälkeen: odotetaan veto ensin,
+   muuten kuormassa luettiin olematonta polkua. */
+async function vedonVari(page: Page): Promise<string> {
+  await expect(page.locator('.live-view .annot path')).toHaveCount(1);
   return page.evaluate(() => getComputedStyle(document.querySelector('.live-view .annot path')!).stroke);
 }
 
