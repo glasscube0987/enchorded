@@ -7,7 +7,9 @@ järjestys, avoimet päätökset ja tiedossa oleva velka.
 Tavoite on oikea tuote keikkailevalle muusikolle ja lauluntekijälle: sointu- ja
 sanoituslaput, jotka toimivat lavalla, ja omat laulut, jotka pysyvät tallessa.
 
-Päivitetty 1.12.2026: erät 3a, 3b ja 4 (melodiat) tehty.
+Päivitetty 2.12.2026: järjestys uusittu erästä 5 eteenpäin markkinakatsauksen
+perusteella. Erät 1–4 ennallaan. (1.12.2026: erät 3a, 3b ja 4 tehty; sen
+jälkeen myös settilistan raahausjärjestys ja oma PDF-vienti.)
 
 ## Järjestys
 
@@ -18,13 +20,27 @@ Päivitetty 1.12.2026: erät 3a, 3b ja 4 (melodiat) tehty.
 | 3a | Visuaalinen järjestelmä «Iltarusko» | tehty |
 | 3b | Käytön rakenne: lista, soinnun lisäys, lakanat | tehty |
 | 4 | Melodiat nuotteina ja tabina | tehty |
-| 5 | Beta oikeilla muusikoilla | |
-| 6 | Natiivikuori ja sovelluskauppa | |
+| 5 | Betan edellytykset: versio, palaute, testiosoite, ensikäyttö | |
+| 6 | ChordPro-tuonti ja -vienti (`docs/era-6-chordpro.md`) | |
+| 7 | Lavan perusvarusteet: polkimet, tempo ja kestot, laulun jakaminen | |
+| 8 | Beta oikeilla muusikoilla | |
+| 9 | Synkronointi ja kevyempi varmuuskopio | |
+| 10 | Natiivikuori, sovelluskaupat ja maksut | |
+| 11 | Kirjoittajan työkalut: riimit, tavut, otteet, versiohistoria | |
 
-Järjestyksen logiikka: ensin se mikä voi hävittää työtä tai pettää lavalla,
-sitten ulkoasu kokonaisuutena, ja vasta sen päälle uudet ominaisuudet. Jokainen
-ominaisuus on tähän asti lisännyt oman rivinsä tai lakanansa, joten
+Järjestyksen logiikka erissä 1–4: ensin se mikä voi hävittää työtä tai pettää
+lavalla, sitten ulkoasu kokonaisuutena, ja vasta sen päälle uudet ominaisuudet.
+Jokainen ominaisuus on tähän asti lisännyt oman rivinsä tai lakanansa, joten
 suunnittelukierros kannattaa tehdä **ennen** nuotteja eikä niiden jälkeen.
+
+Erästä 5 eteenpäin kysymys vaihtuu: sovellus on teknisesti valmiimpi kuin
+markkinavalmis. Muusikko ei ota sitä keikalle, jos hänen laulunsa ovat jo
+toisessa sovelluksessa (ei tuontia), jos sivua ei voi kääntää jalalla
+(ei polkimia) tai jos hän ei tiedä mitä versiota käyttää (ei versiota eikä
+palautekanavaa). Siksi betaa edeltää kolme pientä erää, jotka poistavat juuri
+nämä esteet, ja **beta tulee ennen synkronointia ja natiivikuorta**: niiden
+suunnittelu hyötyy siitä, miten oikeat käyttäjät laitteita oikeasti
+käyttävät. Uudet avaukset (erä 11 ja «Myöhemmin») odottavat betan tuloksia.
 
 ## 1. Laatuerä — tehty
 
@@ -203,20 +219,137 @@ syöttönäkymässä: kielet × kohdat, napautus ja nauhan numero.
 > ladattaisiin vain lauluille joissa on nuotteja. Oma nuottiladonta
 > (palkitus, välistys, etumerkit) on iso työ, jota ei suositella.
 
-## 5. Beta
+## 5. Betan edellytykset
 
-3–5 muusikkoa käyttää sovellusta oikeilla keikoilla ennen 1.0:aa. Ennen betaa:
+Pieni erä, jonka jälkeen sovelluksen voi antaa vieraalle ihmiselle. Kaikki
+kohdat on mainittu aiemmin tässä tiedostossa, mutta ne eivät kuuluneet mihinkään
+erään.
 
-- palautekanava (GitHub Issues tai lomake)
-- versionumero ja muutosloki näkyviin sovellukseen
+- **Versionumero ja muutosloki näkyviin** asetuksiin. Palautteesta on hyötyä
+  vain jos tiedetään mistä versiosta se on.
+- **Palautekanava** sovelluksen sisältä (lomake tai sähköposti, jossa versio
+  ja laite valmiina). GitHub Issues on liian korkea kynnys muusikolle.
+- **Erillinen testiosoite** (esim. haaran oma Pages-polku tai toinen
+  julkaisukohde), jotta `main` ei ole ainoa paikka jossa muutosta voi kokeilla
+  puhelimella. Betan aikana tämä on välttämätön: testaajien laulut ovat
+  tuotantosovelluksessa.
+- **Ensikäyttö**: esimerkkilaulu (sanat, soinnut, osiot, sointurivi), ja ohje
+  kotiruudulle asentamiseen. iOS 26:ssa asennus vaatii useita napautuksia, eikä
+  sitä löydä kukaan ilman ohjetta.
+- **Laulun monistus** (luvattu aiemmin, pieni).
+- **Velka, joka osuisi betaan**: epävakaat selaintestit (ne voivat pysäyttää
+  betakorjauksen julkaisun), service workerin vanhojen tiedostojen siivous, ja
+  `lib/sync`:n kovakoodattu suomi i18n:n kautta.
+- **Ilman sisältöä kulkeva käyttötilasto** (valinnainen, kytkettävissä pois):
+  vain tapahtumat kuten «laulu luotu», «live-tila avattu», ei koskaan
+  sanoituksia, nimiä eikä ääntä. Betan mittarit (erä 8) tarvitsevat tämän.
+  Ratkaistava ennen toteutusta: palvelu (evästeetön, EU:ssa) ja tietosuojaseloste.
+
+## 6. ChordPro-tuonti ja -vienti
+
+Erillinen määrittely: `docs/era-6-chordpro.md`.
+
+ChordPro on sointulappujen yleinen tiedostomuoto, ja lähes kaikki
+lavasovellukset (OnSong, SongbookPro, Songbook Buddy, SongSheet Pro) ja
+Songcraft lukevat sitä. Ilman tuontia betatestaaja ei siirrä kirjastoaan, eikä
+ilman vientiä uskalla aloittaa: vienti on lupaus, ettei data jää lukkoon.
+ChordPro on **vaihtomuoto, ei varmuuskopio** – merkinnät ja nauhoitteet eivät
+mahdu siihen, ja JSON-varmuuskopio pysyy ainoana häviöttömänä muotona.
+
+## 7. Lavan perusvarusteet
+
+- **Sivunkääntöpolkimet.** Live-tila kuuntelee nyt vain välilyöntiä ja Esciä.
+  Polkimet lähettävät näppäinpainalluksia: AirTurnin oletustila on nuolet
+  ylös/alas, muissa tiloissa vasen/oikea, PageUp/PageDown sekä välilyönti ja
+  Enter. Kaikki luetaan; toiminto (vieritä ruudullinen / seuraava laulu
+  setissä) valitaan asetuksista. Testataan oikealla polkimella ennen
+  merkitsemistä tehdyksi – iPadOS ohjaa nuolinäppäimet osin omaan
+  painikenavigointiinsa.
+- **Tempo ja kesto.** `Song.tempo` (BPM) ja `Song.duration` valinnaisina
+  kenttinä; ChordPro-tuonti on jo tallentanut ne `Song.meta`:an (erä 6), joten
+  ne siirretään omiin kenttiinsä. Setin kokonaiskesto setin otsikkoon.
+  Metronomi ja sisäänlaskenta eivät kuulu tähän erään.
+- **Laulun ja setin jakaminen.** Yksi laulu tai koko setti jakovalikkoon
+  ChordPro- tai PDF-tiedostona (erän 6 vienti + `shareBlob`). Bändikaverille
+  lähetetty lappu on sovelluksen paras mainos.
+
+## 8. Beta oikeilla muusikoilla
+
+10–30 muusikkoa Suomesta, joista vähintään 5 käyttää sovellusta oikealla
+keikalla. Kesto 4–6 viikkoa. Betan aikana tehdään vain korjauksia ja pieniä
+parannuksia, ei uusia ominaisuuksia.
+
+Ennen betaa:
+
 - avoimet tuotepäätökset (alla) lukittu
+- tavaramerkki- ja nimitarkistus tehty (PRH, EUIPO, sovelluskaupat,
+  verkkotunnus)
+- mittarit sovittu: aktivointi (ensimmäinen laulu, jossa sanoja ja vähintään
+  kolme sointua, 10 minuutin sisällä), pysyvyys viikoilla 1 ja 4, live-tilan
+  käyttö yli 20 minuuttia yhtäjaksoisesti (keikan merkki), suositteluhalukkuus
+- vaihtotesti: OnSong- tai SongbookPro-käyttäjä siirtää 20 omaa lauluaan alle
+  15 minuutissa
 
-## 6. Natiivikuori ja sovelluskauppa
+Betan lopussa portti erään 10: viisi keikkakäyttäjää, ei yhtään kadonnutta
+laulua.
+
+## 9. Synkronointi ja kevyempi varmuuskopio
+
+«Kirjoitin puhelimella, soitan iPadilta» on keikkamuusikon tavallisin tilanne,
+eikä yhdistävä varmuuskopio riitä siihen: poistettu laulu palaa, ja tagin
+lisäys voi voittaa toisen laitteen sanoitusmuokkauksen.
+
+- **Hautakivet** poistoille, jotta poisto leviää.
+- **Kenttäkohtainen yhdistäminen** (sanoitus, soinnut, tagit, sävellaji
+  erikseen) koko tietueen `updatedAt`in sijaan.
+- **Äänet erillisinä tiedostoina** pilveen eikä base64:nä JSONiin.
+- Edelleen käyttäjän omaan Dropboxiin tai Driveen, ei omaa palvelinta.
+
+Betan havainnot ratkaisevat, kuinka pitkälle mennään: jos testaajat käyttävät
+yhtä laitetta, riittää että poistot leviävät.
+
+## 10. Natiivikuori, sovelluskaupat ja maksut
 
 iOS:n PWA-rajoitukset tulevat vastaan oikeassa tuotteessa: selain saa häätää
 tallennustilan, asennus kotiruudulle on monelle vieras, eikä taustatoimintoja
 ole. Arkkitehtuuri on jo valmisteltu tähän – selain-API:t ovat omissa
 moduuleissaan (`db.ts`, `recorder.ts`, `print.ts`, `reload.ts`, `sync/`).
+
+- Capacitor-kuori, App Store ja Google Play.
+- Oma verkkotunnus ja osoitteen siirto pois /sanoittaja-polusta **samalla
+  kertaa** (vaatii asentamisen uudelleen, joten vain kerran). Siirtymäpolku
+  PWA-käyttäjille: varmuuskopio vanhassa osoitteessa → palautus uudessa.
+- Maksut sovelluskaupan kautta hinnoittelupäätöksen mukaan.
+- Kauppasivu (nimi, avainsanat, kuvakaappaukset) suomeksi ja englanniksi.
+
+## 11. Kirjoittajan työkalut
+
+Betan jälkeen ja vain jos betan tulokset tukevat lauluntekijäpainotusta:
+
+- **Riimiapu ja tavulaskuri suomeksi ja englanniksi.** Suomenkielistä
+  riimiapua ei ole kilpailijoilla.
+- **Nauhoite kiinni riviin tai osioon**: «mikä nauhoite kuuluu mihin
+  säkeistöön».
+- **Sointuotteet ja kapo** kitaralle, ukulelelle ja pianolle.
+- **Versiohistoria** laululle.
+- **Äänitiedoston liittäminen** lauluun (aiemmin sovittu), silmukka ja
+  hidastus harjoitteluun.
+
+## Myöhemmin
+
+Ei järjestyksessä, eikä ennen kuin maksavia käyttäjiä on:
+
+- **Bänditila**: jaettu setti, live-tilan vieritys ja laulun vaihto kaikkien
+  laitteisiin. Vaatii palvelimen.
+- **Tekijänoikeustiedot**: tekijät, osuudet, ISWC, Teosto-ilmoitukseen
+  valmisteleva vienti.
+- **Yhteiskirjoitus** reaaliajassa. Vaatii palvelimen.
+- **Valinnainen kirjoitusapu tekoälyllä**, joka pitää sanat käyttäjän omina:
+  hyräily → melodiarivi, nauhoite → sointuehdotus. Ei generoituja sanoituksia
+  oletuksena.
+- Melodiat (erän 4 jatko): ABC-kirjoitus, 1./2. maali, soitto ääneen, itse
+  kirjoitettava tabi, kapo ja viritys. ABC:n **tuonti** tehdään jo erässä 6.
+- Metronomi ja sisäänlaskenta.
 
 ## Työtapa
 
@@ -233,9 +366,10 @@ Vielä tekemättä:
 
 - **Erillinen testiosoite.** Nyt `main` julkaisee suoraan siihen sovellukseen,
   jossa oikeat laulut ovat. Haara-CI kaventaa riskiä, mutta ei korvaa paikkaa
-  jossa muutosta voi kokeilla puhelimella ennen julkaisua.
-- **Versionumero ja muutosloki.**
-- **Linteri.**
+  jossa muutosta voi kokeilla puhelimella ennen julkaisua. → erä 5
+- **Versionumero ja muutosloki.** → erä 5
+- **Linteri.** Ei erään sidottu; otetaan käyttöön kun jokin erä joka tapauksessa
+  koskee työkaluihin.
 
 ## Avoimet tuotepäätökset
 
@@ -245,13 +379,24 @@ Vielä tekemättä:
   samannimistä. Lähin on «enChord»-niminen iPad-sovellus. Osoite on yhä
   /sanoittaja; sen vaihto kannattaa tehdä kerralla oman verkkotunnuksen
   kanssa, koska se vaatii sovelluksen asentamisen uudelleen.
-- **Hinnoittelu** ja se, mikä on maksullista.
+- **Hinnoittelu** ja se, mikä on maksullista. *Ehdotus (markkinakatsaus
+  1.12.2026):* ilmaisversio ilman laulumäärän rajaa – lauluntekijän kirjasto
+  kasvaa ideoista, ja raja osuisi juuri ydinkäyttäjään. Pro (setit, polkimet,
+  merkinnät, melodiat, synkronointi, vienti) kuukausi- tai vuositilauksena
+  **ja** kertaostona, koska palvelinkuluja ei ole ja tilausväsymys on
+  kilpailijoiden heikkous. Hinnat testataan betan jälkeen. Lukittava ennen
+  erää 10.
 - **Synkronointi vai varmuuskopio.** Nyt laitteiden välillä on yhdistävä
-  varmuuskopio, ei synkronointia. Joko se sanotaan suoraan, tai tehdään oikea
-  synkronointi (hautakivet poistoille, kenttäkohtainen yhdistäminen).
+  varmuuskopio, ei synkronointia. *Ehdotus:* betassa se sanotaan suoraan
+  («varmuuskopio, ei synkronointi»), ja oikea synkronointi tehdään erässä 9
+  betan havaintojen mukaan.
 - **Kohderyhmän painotus**: keikkaileva cover-muusikko vai lauluntekijä.
   Nuottiominaisuus ja live-tila palvelevat ensimmäistä, nauhoitteet ja ideat
-  jälkimmäistä.
+  jälkimmäistä. *Ehdotus:* lanseerataan **soittavalle lauluntekijälle, joka
+  myös keikkailee** – se on ainoa ryhmä jota mikään kilpailija ei palvele
+  kokonaan (idea → lappu → lava samassa sovelluksessa). Cover-keikkailija on
+  toinen aalto, kun ChordPro-tuonti ja polkimet ovat valmiit. Lukittava ennen
+  erää 8.
 
 ## Tiedossa oleva velka
 
@@ -280,5 +425,10 @@ Vielä tekemättä:
 - **iOS-Safarilla todentamatta**: blobin tallennus kantaan, näppäimistön
   käsittely ja Dropbox-luvat on testattu vain CI:n WebKitillä tai ei lainkaan.
 
-Aiemmin sovittua, vielä tekemättä: äänitiedoston liittäminen lauluun, laulun
-monistus, ohje kotiruudulle asentamiseen.
+Velan sijoitus eriin: epävakaat testit, service workerin siivous ja
+`lib/sync`:n suomi → erä 5. Poistojen leviäminen, tagin ja muokkausajan
+sekoittuminen sekä base64-äänet → erä 9. iOS-Safarilla todentamatta olevat
+kohdat → testataan oikeilla laitteilla ennen erää 8 ja uudelleen erässä 10.
+
+Aiemmin sovittua, vielä tekemättä: äänitiedoston liittäminen lauluun (→ erä
+11), laulun monistus ja ohje kotiruudulle asentamiseen (→ erä 5).
