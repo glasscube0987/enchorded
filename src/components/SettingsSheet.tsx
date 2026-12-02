@@ -1,10 +1,13 @@
 import { useId, useRef, useState } from 'react';
-import { LANG_NAMES, LANGS, useI18n } from '../lib/i18n';
+import { formatDate, LANG_NAMES, LANGS, useI18n } from '../lib/i18n';
 import { loadNotation, NOTATIONS, storeNotation } from '../lib/notation';
 import { applyTheme, loadTheme, storeTheme, THEMES } from '../lib/theme';
 import { autoBackupEnabled, setAutoBackupEnabled } from '../lib/sync/autoBackup';
 import { DEFAULT_CLIENT_ID, getDropboxClientIdOverride, setDropboxClientId } from '../lib/sync/dropbox';
 import { getGdriveClientId, setGdriveClientId } from '../lib/sync/gdrive';
+import { KANAVA } from '../lib/nimiavaruus';
+import { BUILD_PVM, COMMIT, pvmAikaleimaksi, VERSIO } from '../lib/versio';
+import ChangelogSheet from './ChangelogSheet';
 import { useDialog } from './useDialog';
 
 interface Props {
@@ -33,6 +36,7 @@ export default function SettingsSheet({
   onImportText,
 }: Props) {
   const { t, lang, setLang } = useI18n();
+  const [muutokset, setMuutokset] = useState(false);
   const dialogi = useRef<HTMLDivElement>(null);
   const otsikko = useId();
   useDialog(dialogi, onClose);
@@ -51,170 +55,194 @@ export default function SettingsSheet({
     onClose();
   }
 
+  /* Muutosloki sisarena eikä asetusten overlayn sisällä: sen taustan napautus
+     kuplisi muuten asetusten overlayhin ja sulkisi molemmat. */
   return (
-    <div className="overlay" onClick={onClose}>
-      <div
-        ref={dialogi}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={otsikko}
-        className="sheet"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2 id={otsikko}>{t('settings.title')}</h2>
+    <>
+      <div className="overlay" onClick={onClose}>
+        <div
+          ref={dialogi}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={otsikko}
+          className="sheet"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <h2 id={otsikko}>{t('settings.title')}</h2>
 
-        {/* Pilvinäkymästä avattuna asetuksissa on vain tunnukset: kirjaston
-            toiminnot kuuluvat laululistalle eivätkä pilvivalikon sisään. */}
-        {/* Vienti ja palautus omilla riveillään, kumpikin sekä tiedostolle että
-            pilvelle. Pilvestä palauttaminen oli «Pilveen»-painikkeen takana,
-            eikä käyttäjä löytänyt sitä edes kirjastoa uudelleenasennuksen
-            jälkeen palauttaessaan – juuri silloin kun sitä tarvitaan. */}
-        {onBackup && onCloud && onRestore && onCloudRestore && onImportText && (
-          <>
-            <h3 className="settings-group">{t('settings.library')}</h3>
-            <div className="field" role="group" aria-labelledby={`${otsikko}-vienti`}>
-              <span className="field-label" id={`${otsikko}-vienti`}>
-                {t('settings.backupGroup')}
-              </span>
-              <div className="button-row">
-                <button onClick={onBackup}>{t('list.downloadBackup')}</button>
-                <button onClick={onCloud}>{t('list.cloudBackup')}</button>
+          {/* Pilvinäkymästä avattuna asetuksissa on vain tunnukset: kirjaston
+              toiminnot kuuluvat laululistalle eivätkä pilvivalikon sisään. */}
+          {/* Vienti ja palautus omilla riveillään, kumpikin sekä tiedostolle että
+              pilvelle. Pilvestä palauttaminen oli «Pilveen»-painikkeen takana,
+              eikä käyttäjä löytänyt sitä edes kirjastoa uudelleenasennuksen
+              jälkeen palauttaessaan – juuri silloin kun sitä tarvitaan. */}
+          {onBackup && onCloud && onRestore && onCloudRestore && onImportText && (
+            <>
+              <h3 className="settings-group">{t('settings.library')}</h3>
+              <div className="field" role="group" aria-labelledby={`${otsikko}-vienti`}>
+                <span className="field-label" id={`${otsikko}-vienti`}>
+                  {t('settings.backupGroup')}
+                </span>
+                <div className="button-row">
+                  <button onClick={onBackup}>{t('list.downloadBackup')}</button>
+                  <button onClick={onCloud}>{t('list.cloudBackup')}</button>
+                </div>
               </div>
-            </div>
-            <div className="field" role="group" aria-labelledby={`${otsikko}-palautus`}>
-              <span className="field-label" id={`${otsikko}-palautus`}>
-                {t('settings.restoreGroup')}
-              </span>
-              <div className="button-row">
-                <button onClick={onRestore}>{t('list.importBackup')}</button>
-                <button onClick={onCloudRestore}>{t('list.cloudRestore')}</button>
+              <div className="field" role="group" aria-labelledby={`${otsikko}-palautus`}>
+                <span className="field-label" id={`${otsikko}-palautus`}>
+                  {t('settings.restoreGroup')}
+                </span>
+                <div className="button-row">
+                  <button onClick={onRestore}>{t('list.importBackup')}</button>
+                  <button onClick={onCloudRestore}>{t('list.cloudRestore')}</button>
+                </div>
               </div>
-            </div>
-            <div className="field">
-              <div className="button-row">
-                <button onClick={onImportText}>{t('import.open')}</button>
+              <div className="field">
+                <div className="button-row">
+                  <button onClick={onImportText}>{t('import.open')}</button>
+                </div>
               </div>
+            </>
+          )}
+
+          <h3 className="settings-group">{t('settings.preferences')}</h3>
+          <div className="field">
+            <label>{t('settings.language')}</label>
+            {/* Kieli vaihtuu heti valittaessa, jotta muutoksen näkee ennen tallennusta. */}
+            <div className="chip-row">
+              {LANGS.map((option) => (
+                <button
+                  type="button"
+                  key={option}
+                  className={option === lang ? 'primary' : ''}
+                  onClick={() => setLang(option)}
+                >
+                  {LANG_NAMES[option]}
+                </button>
+              ))}
             </div>
-          </>
-        )}
-
-        <h3 className="settings-group">{t('settings.preferences')}</h3>
-        <div className="field">
-          <label>{t('settings.language')}</label>
-          {/* Kieli vaihtuu heti valittaessa, jotta muutoksen näkee ennen tallennusta. */}
-          <div className="chip-row">
-            {LANGS.map((option) => (
-              <button
-                type="button"
-                key={option}
-                className={option === lang ? 'primary' : ''}
-                onClick={() => setLang(option)}
-              >
-                {LANG_NAMES[option]}
-              </button>
-            ))}
           </div>
-        </div>
 
-        <div className="field">
-          <label>{t('settings.theme')}</label>
-          {/* Vaihtuu heti, jotta valinnan näkee ennen kuin lakana suljetaan. */}
-          <div className="chip-row">
-            {THEMES.map((option) => (
-              <button
-                type="button"
-                key={option}
-                className={option === theme ? 'primary' : ''}
-                aria-pressed={option === theme}
-                onClick={() => {
-                  setTheme(option);
-                  storeTheme(option);
-                  applyTheme(option);
-                }}
-              >
-                {t(`settings.theme.${option}`)}
-              </button>
-            ))}
+          <div className="field">
+            <label>{t('settings.theme')}</label>
+            {/* Vaihtuu heti, jotta valinnan näkee ennen kuin lakana suljetaan. */}
+            <div className="chip-row">
+              {THEMES.map((option) => (
+                <button
+                  type="button"
+                  key={option}
+                  className={option === theme ? 'primary' : ''}
+                  aria-pressed={option === theme}
+                  onClick={() => {
+                    setTheme(option);
+                    storeTheme(option);
+                    applyTheme(option);
+                  }}
+                >
+                  {t(`settings.theme.${option}`)}
+                </button>
+              ))}
+            </div>
+            <small>{t('settings.themeHelp')}</small>
           </div>
-          <small>{t('settings.themeHelp')}</small>
-        </div>
 
-        <div className="field">
-          <label>{t('settings.notation')}</label>
-          {/* Sama chip-rivi kuin kielivalinnassa; vaihto tulee voimaan heti,
-              koska transponointi lukee asetuksen vasta napautuksessa. */}
-          <div className="chip-row notation">
-            {NOTATIONS.map((option) => (
-              <button
-                type="button"
-                key={option}
-                className={option === notation ? 'primary' : ''}
-                onClick={() => {
-                  setNotation(option);
-                  storeNotation(option);
-                }}
-              >
-                {t(option === 'H' ? 'settings.notationH' : 'settings.notationB')}
-              </button>
-            ))}
+          <div className="field">
+            <label>{t('settings.notation')}</label>
+            {/* Sama chip-rivi kuin kielivalinnassa; vaihto tulee voimaan heti,
+                koska transponointi lukee asetuksen vasta napautuksessa. */}
+            <div className="chip-row notation">
+              {NOTATIONS.map((option) => (
+                <button
+                  type="button"
+                  key={option}
+                  className={option === notation ? 'primary' : ''}
+                  onClick={() => {
+                    setNotation(option);
+                    storeNotation(option);
+                  }}
+                >
+                  {t(option === 'H' ? 'settings.notationH' : 'settings.notationB')}
+                </button>
+              ))}
+            </div>
+            <small>{t('settings.notationHelp')}</small>
           </div>
-          <small>{t('settings.notationHelp')}</small>
-        </div>
 
-        <div className="field">
-          <label className="check">
+          <div className="field">
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={autoBackup}
+                onChange={(e) => setAutoBackup(e.target.checked)}
+              />
+              {t('settings.autoBackup')}
+            </label>
+            <small>{t('settings.autoBackupHelp')}</small>
+          </div>
+
+          <h3 className="settings-group">{t('settings.credentials')}</h3>
+          <div className="field">
+            <label htmlFor="dropbox-id">{t('settings.dropboxKey')}</label>
             <input
-              type="checkbox"
-              checked={autoBackup}
-              onChange={(e) => setAutoBackup(e.target.checked)}
+              id="dropbox-id"
+              value={dropboxId}
+              placeholder={DEFAULT_CLIENT_ID}
+              onChange={(e) => setDropboxId(e.target.value)}
+              autoCapitalize="off"
+              autoComplete="off"
+              spellCheck={false}
             />
-            {t('settings.autoBackup')}
-          </label>
-          <small>{t('settings.autoBackupHelp')}</small>
-        </div>
+            <small>{t('settings.dropboxHelp')}</small>
+          </div>
 
-        <h3 className="settings-group">{t('settings.credentials')}</h3>
-        <div className="field">
-          <label htmlFor="dropbox-id">{t('settings.dropboxKey')}</label>
-          <input
-            id="dropbox-id"
-            value={dropboxId}
-            placeholder={DEFAULT_CLIENT_ID}
-            onChange={(e) => setDropboxId(e.target.value)}
-            autoCapitalize="off"
-            autoComplete="off"
-            spellCheck={false}
-          />
-          <small>{t('settings.dropboxHelp')}</small>
-        </div>
+          <div className="field">
+            <label htmlFor="gdrive-id">{t('settings.gdriveKey')}</label>
+            <input
+              id="gdrive-id"
+              value={gdriveId}
+              onChange={(e) => setGdriveId(e.target.value)}
+              autoCapitalize="off"
+              autoComplete="off"
+              spellCheck={false}
+            />
+            <small>{t('settings.gdriveHelp')}</small>
+          </div>
 
-        <div className="field">
-          <label htmlFor="gdrive-id">{t('settings.gdriveKey')}</label>
-          <input
-            id="gdrive-id"
-            value={gdriveId}
-            onChange={(e) => setGdriveId(e.target.value)}
-            autoCapitalize="off"
-            autoComplete="off"
-            spellCheck={false}
-          />
-          <small>{t('settings.gdriveHelp')}</small>
-        </div>
+          {/* Versio näkyviin, jotta palautteesta ja kaatumisesta tiedetään mikä
+              julkaisu oli kyseessä; commit ja päivä erottavat saman version
+              betabuildit toisistaan. Tekijätiedot samassa osiossa: kirjasimet
+              (OFL) ja nuottikirjasto (MIT) vaativat maininnan. */}
+          <h3 className="settings-group">{t('settings.about')}</h3>
+          <div className="field about">
+            <p className="about-version">
+              {t('about.version', { version: VERSIO })}
+              {KANAVA === 'beta' && <span className="about-channel"> · {t('about.beta')}</span>}
+            </p>
+            {(COMMIT || BUILD_PVM) && (
+              <p className="status about-build">
+                {[COMMIT, BUILD_PVM && formatDate(pvmAikaleimaksi(BUILD_PVM), lang)].filter(Boolean).join(' · ')}
+              </p>
+            )}
+            <div className="button-row">
+              <button type="button" onClick={() => setMuutokset(true)}>
+                {t('about.whatsNew')}
+              </button>
+            </div>
+          </div>
+          <h3 className="settings-group">{t('settings.credits')}</h3>
+          <p className="status credits">{t('settings.creditsText')}</p>
 
-        {/* Tekijätiedot: kirjasimet (OFL) ja nuottikirjasto (MIT) vaativat
-            maininnan, ja myytävässä sovelluksessa se kuuluu näkyviin. */}
-        <h3 className="settings-group">{t('settings.credits')}</h3>
-        <p className="status credits">{t('settings.creditsText')}</p>
-
-        <div className="button-row">
-          <button className="primary" onClick={save}>
-            {t('common.save')}
-          </button>
-          <button className="ghost" onClick={onClose}>
-            {t('common.cancel')}
-          </button>
+          <div className="button-row">
+            <button className="primary" onClick={save}>
+              {t('common.save')}
+            </button>
+            <button className="ghost" onClick={onClose}>
+              {t('common.cancel')}
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+      {muutokset && <ChangelogSheet onClose={() => setMuutokset(false)} />}
+    </>
   );
 }

@@ -2668,6 +2668,59 @@ textarea.annot-text-body {
 }
 
 /*
+ * Asetusten Tietoja: versio tavallisena tekstinä, buildin tunniste sen alla
+ * pienempänä. Testiversio huomiovärillä kuten yläpalkin BETA-merkki.
+ */
+.about-version {
+  margin: 0;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.about-channel {
+  color: var(--danger);
+}
+
+.about-build {
+  margin: 2px 0 10px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.changelog-entry + .changelog-entry {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.changelog-version {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.changelog-date {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+
+.changelog-entry ul {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.45;
+}
+
+.changelog-entry li + li {
+  margin-top: 4px;
+}
+
+/*
  * Pilvestä haettavien kopioiden lista. Pystyyn eikä riviin: tiedostonimessä on
  * päiväys ja laite, eivätkä ne mahdu puhelimen leveydelle rinnakkain.
  */

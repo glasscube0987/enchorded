@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig } from 'vite';
@@ -13,6 +14,22 @@ import react from '@vitejs/plugin-react';
 function kanava(mode: string): 'prod' | 'beta' {
   return mode === 'beta' ? 'beta' : 'prod';
 }
+
+/**
+ * Buildin commit. Git ensin eikä `GITHUB_SHA`: haaran ajossa tuotannon build
+ * tehdään mainin tarkistuksesta, ja `GITHUB_SHA` kertoisi silloin haaran.
+ */
+function commit(): string {
+  try {
+    return execSync('git rev-parse --short=7 HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim();
+  } catch {
+    return (process.env.GITHUB_SHA ?? '').slice(0, 7);
+  }
+}
+
+const VERSIO: string = JSON.parse(readFileSync('package.json', 'utf8')).version;
 
 /**
  * Kirjoittaa service workeriin kanavan etuliitteen ja julkaisun tiedostot,
@@ -59,6 +76,9 @@ export default defineConfig(({ mode }) => ({
   base: './',
   define: {
     __KANAVA__: JSON.stringify(kanava(mode)),
+    __VERSIO__: JSON.stringify(VERSIO),
+    __COMMIT__: JSON.stringify(commit()),
+    __BUILD_PVM__: JSON.stringify(new Date().toISOString().slice(0, 10)),
   },
   test: {
     environment: 'node',
