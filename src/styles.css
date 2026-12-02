@@ -1057,6 +1057,54 @@ button.small {
   line-height: 1.6;
 }
 
+.empty-note p {
+  margin: 0 0 16px;
+}
+
+/*
+ * Asennusohje kirjaston yläreunassa. Kortti eikä palkki: se on kerran luettava
+ * ilmoitus, ja piilotettuna se ei palaa. Reunaviiva korostusvärillä, koska
+ * asennus on sovelluksen käyttöä eikä varoitus.
+ */
+.install-hint {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.install-hint p {
+  margin: 0 0 10px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.install-steps {
+  margin: 0;
+  padding-left: 22px;
+  line-height: 1.5;
+}
+
+.install-steps li + li {
+  margin-top: 8px;
+}
+
+.install-icon {
+  display: inline-flex;
+  vertical-align: -4px;
+  margin-right: 6px;
+  color: var(--accent);
+}
+
+.install-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+
 /* --- Editori --- */
 .title-row {
   display: flex;

@@ -19,6 +19,7 @@ import type { ImportResult } from './lib/importText';
 import { requestPersistence } from './lib/persist';
 import { AUTO_BACKUP_CHECK_MS, markLibraryChanged, maybeAutoBackup } from './lib/sync/autoBackup';
 import type { Setlist, Song } from './lib/types';
+import { esimerkkiLaulu } from './lib/esimerkki';
 import { newSong, uid } from './lib/types';
 import { guard, onFailure, reportFailure, type Failure } from './lib/failures';
 import { ideaTitle } from './lib/ideas';
@@ -164,6 +165,7 @@ export default function App() {
 
   // Tyhjä laulu kohdistaa ensimmäisen rivin: kirjoittaminen on ainoa jatko.
   const createSong = useCallback(() => startSong(newSong(), true), [startSong]);
+  const addExample = useCallback(() => startSong(esimerkkiLaulu(lang)), [lang, startSong]);
 
   /*
    * Nauhoitettu idea. Laulu syntyy vasta tässä, kun nauhoite on jo olemassa:
@@ -286,6 +288,7 @@ export default function App() {
           onSetlistChange={updateSetlist}
           onSetlistDelete={removeSetlist}
           onLive={(ids, index) => setLive({ ids, index })}
+          onExample={addExample}
         />
       )}
       {liveSongs.length > 0 && (

@@ -19,6 +19,7 @@ const AVAIMET = [
   'dropbox.token',
   'dropbox.verifier',
   'gdrive.clientId',
+  'installHint',
   'lang',
   'lastBackup',
   'libraryChanged',

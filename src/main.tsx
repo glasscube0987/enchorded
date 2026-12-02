@@ -2,6 +2,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
+import { kuunteleAsennusta } from './lib/asennus';
 import { applyIosZoomFix } from './lib/iosZoom';
 import { applyTheme, loadTheme } from './lib/theme';
 import { completeDropboxAuthIfReturning } from './lib/sync/dropbox';
@@ -11,6 +12,7 @@ import './styles.css';
 async function boot() {
   applyTheme(loadTheme());
   applyIosZoomFix();
+  kuunteleAsennusta();
   try {
     await completeDropboxAuthIfReturning();
   } catch (err) {

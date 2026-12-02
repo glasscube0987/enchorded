@@ -25,6 +25,7 @@ import { KANAVA } from '../lib/nimiavaruus';
 import { preloadIfNeeded } from '../lib/abcRender';
 import ConfirmSheet from './ConfirmSheet';
 import Icon from './Icon';
+import InstallHint from './InstallHint';
 import IdeaSheet from './IdeaSheet';
 import type { IdeaRecording } from './IdeaSheet';
 import ImportSheet from './ImportSheet';
@@ -47,6 +48,8 @@ interface Props {
   onSetlistChange: (list: Setlist) => void;
   onSetlistDelete: (id: string) => void;
   onLive: (songIds: string[], index: number) => void;
+  /** Tyhjä kirjasto: lisää esimerkkilaulu ja avaa se. */
+  onExample: () => void;
 }
 
 export default function SongList({
@@ -60,6 +63,7 @@ export default function SongList({
   onSetlistChange,
   onSetlistDelete,
   onLive,
+  onExample,
 }: Props) {
   const { t, lang } = useI18n();
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -270,6 +274,7 @@ export default function SongList({
         </button>
       </header>
       <main className="screen">
+        <InstallHint />
         {/* Settivalitsin: ”Kaikki laulut” ensimmäisenä, jotta koko kirjasto on
             aina yhden napautuksen päässä myös setin sisältä. */}
         <div className="setlist-bar">
@@ -399,11 +404,16 @@ export default function SongList({
         )}
 
         {songs.length === 0 && (
-          <p className="empty-note">
-            {t('list.emptyTitle')}
-            <br />
-            {t('list.emptyHint')}
-          </p>
+          <div className="empty-note">
+            <p>
+              {t('list.emptyTitle')}
+              <br />
+              {t('list.emptyHint')}
+            </p>
+            {/* Esimerkki näyttää kerralla mitä lehdellä voi olla. Vain
+                pyydettäessä: palautuksen jälkeen vieras laulu olisi roskaa. */}
+            <button onClick={onExample}>{t('list.addExample')}</button>
+          </div>
         )}
         {/* Nykyinen huomautus kertoo hakusanan, joten pelkällä tagisuodatuksella
             tyhjä lista jäisi selittämättä: ilman hakusanaa näytetään tagien oma
