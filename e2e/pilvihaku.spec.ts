@@ -74,7 +74,7 @@ test('puuttuva lukuoikeus kerrotaan selvästi', async ({ page }) => {
   await avaaPilvi(page);
 
 
-  await expect(page.locator('.sheet .status').last()).toContainText('Kirjaudu uudelleen');
+  await expect(page.locator('.sheet .status').last()).toContainText('Sign in again');
   await expect(page.locator('.cloud-files')).toHaveCount(0);
 });
 

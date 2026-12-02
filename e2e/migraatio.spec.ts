@@ -161,6 +161,6 @@ test('uudemman version varmuuskopio torjutaan selvällä virheellä', async ({ p
   });
 
   // Virhe kerrotaan, eikä laulu päädy kirjastoon.
-  await expect(page.getByText(/uudemmasta versiosta/i)).toBeVisible();
+  await expect(page.getByText(/newer version/i)).toBeVisible();
   await expect(page.locator('.song-card')).toHaveCount(0);
 });

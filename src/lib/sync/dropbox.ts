@@ -11,6 +11,7 @@
 import type { CloudProvider } from './provider';
 import { isBackupFileName } from './exportFile';
 import { avain } from '../nimiavaruus';
+import { SyncVirhe } from './virhe';
 
 /**
  * Sovelluksen oma Dropbox-sovellus. PKCE-kulussa client id on tarkoitettu
@@ -154,7 +155,7 @@ export async function completeDropboxAuthIfReturning(): Promise<boolean> {
     code_verifier: verifier,
   });
   const res = await fetch(TOKEN_URL, { method: 'POST', body });
-  if (!res.ok) throw new Error('Dropbox-kirjautuminen epäonnistui: ' + (await res.text()));
+  if (!res.ok) throw new SyncVirhe('dropboxAuth', { detail: await res.text() });
   storeTokens(await res.json());
   window.history.replaceState({}, '', redirectUri());
   return true;
@@ -171,7 +172,7 @@ async function freshAccessToken(): Promise<string> {
   const refresh = localStorage.getItem(REFRESH_KEY);
   if (!refresh) {
     forgetTokens();
-    throw new Error('Dropbox-kirjautuminen on vanhentunut, kirjaudu uudelleen');
+    throw new SyncVirhe('dropboxExpired');
   }
   const body = new URLSearchParams({
     grant_type: 'refresh_token',
@@ -181,11 +182,11 @@ async function freshAccessToken(): Promise<string> {
   const res = await fetch(TOKEN_URL, { method: 'POST', body });
   if (!res.ok) {
     forgetTokens();
-    throw new Error('Dropbox-kirjautumisen uusiminen epäonnistui: ' + (await res.text()));
+    throw new SyncVirhe('dropboxRefresh', { detail: await res.text() });
   }
   const data: TokenResponse = await res.json();
   storeTokens(data);
-  if (!data.access_token) throw new Error('Dropbox ei palauttanut tokenia');
+  if (!data.access_token) throw new SyncVirhe('dropboxNoToken');
   return data.access_token;
 }
 
@@ -201,7 +202,7 @@ async function dropboxUpload(token: string, path: string, content: Blob | string
   });
   if (!res.ok) {
     if (res.status === 401) forgetTokens();
-    throw new Error(`Dropbox-vienti epäonnistui (${res.status}): ${await res.text()}`);
+    throw new SyncVirhe('dropboxUpload', { status: res.status, detail: await res.text() });
   }
 }
 
@@ -222,9 +223,9 @@ export interface DropboxEntry {
 function lukuvirhe(status: number, teksti: string): Error {
   if (status === 401 || status === 403) {
     forgetTokens();
-    return new Error('Dropboxin lukuoikeus puuttuu. Kirjaudu uudelleen.');
+    return new SyncVirhe('dropboxNoRead');
   }
-  return new Error(`Dropbox-haku epäonnistui (${status}): ${teksti}`);
+  return new SyncVirhe('dropboxList', { status, detail: teksti });
 }
 
 interface ListFolderResult {

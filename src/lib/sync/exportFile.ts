@@ -18,6 +18,7 @@ import type { Annotation, Recording, Setlist, Song } from '../types';
 import { deviceName } from './device';
 import { chooseRecord } from './merge';
 import { avain } from '../nimiavaruus';
+import { SyncVirhe } from './virhe';
 
 interface ExportedRecording extends Omit<Recording, 'blob'> {
   dataBase64: string;
@@ -101,12 +102,12 @@ export async function importLibrary(file: Blob): Promise<ImportResult> {
   try {
     bundle = JSON.parse(await file.text()) as ExportBundle;
   } catch {
-    throw new Error('Tiedosto ei ole Enchorded-varmuuskopio');
+    throw new SyncVirhe('notBackup');
   }
   /* `app` on tiedostomuodon tunniste eikä sovelluksen nimi: se pysyy
      «sanoittaja», jotta vanhemmassa versiossa oleva laite lukee myös
      nimenvaihdon jälkeen tehdyt kopiot. */
-  if (!bundle || bundle.app !== 'sanoittaja') throw new Error('Tiedosto ei ole Enchorded-varmuuskopio');
+  if (!bundle || bundle.app !== 'sanoittaja') throw new SyncVirhe('notBackup');
 
   /*
    * Uudempi paketti torjutaan, vanhempi kelpaa.
@@ -119,9 +120,7 @@ export async function importLibrary(file: Blob): Promise<ImportResult> {
    * kirjasto myöhemmin.
    */
   if (typeof bundle.version === 'number' && bundle.version > BUNDLE_VERSION) {
-    throw new Error(
-      `Varmuuskopio on uudemmasta versiosta (${bundle.version}) kuin tämä sovellus (${BUNDLE_VERSION}). Päivitä sovellus ensin.`,
-    );
+    throw new SyncVirhe('tooNew', { backup: bundle.version, app: BUNDLE_VERSION });
   }
 
   const setlists = bundle.setlists ?? [];

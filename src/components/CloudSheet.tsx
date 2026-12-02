@@ -9,6 +9,7 @@ import { formatSize } from '../lib/sync/exportFile';
 import type { CloudFile, CloudProvider } from '../lib/sync/provider';
 import SettingsSheet from './SettingsSheet';
 import { useDialog } from './useDialog';
+import { virheTeksti } from '../lib/sync/virhe';
 
 interface Props {
   /** Vienti vai palautus. Palautus oli vientilakanan alalaidassa, eikä sitä löytänyt. */
@@ -54,7 +55,7 @@ export default function CloudSheet({ mode, onClose, onBackedUp, onImported }: Pr
       onBackedUp();
       setStatus(t('cloud.done', { file: name, provider: provider.label }));
     } catch (err) {
-      setStatus(t('common.error', { message: err instanceof Error ? err.message : String(err) }));
+      setStatus(t('common.error', { message: virheTeksti(err, t) }));
     } finally {
       setBusy(false);
     }
@@ -79,7 +80,7 @@ export default function CloudSheet({ mode, onClose, onBackedUp, onImported }: Pr
       setFiles(rows);
       setStatus(rows.length === 0 ? t('cloud.noBackups') : '');
     } catch (err) {
-      setStatus(t('common.error', { message: err instanceof Error ? err.message : String(err) }));
+      setStatus(t('common.error', { message: virheTeksti(err, t) }));
     } finally {
       setBusy(false);
     }
@@ -116,7 +117,7 @@ export default function CloudSheet({ mode, onClose, onBackedUp, onImported }: Pr
         }),
       );
     } catch (err) {
-      setStatus(t('common.error', { message: err instanceof Error ? err.message : String(err) }));
+      setStatus(t('common.error', { message: virheTeksti(err, t) }));
     } finally {
       setBusy(false);
     }

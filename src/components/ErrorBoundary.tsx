@@ -4,6 +4,7 @@ import { PALAUTE_OSOITE, palauteLinkki, tamaTausta } from '../lib/palaute';
 import { reloadApp } from '../lib/reload';
 import { VERSIO } from '../lib/versio';
 import { backupFileName, downloadBlob, exportLibrary } from '../lib/sync/exportFile';
+import { virheTeksti } from '../lib/sync/virhe';
 
 interface Props {
   children: ReactNode;
@@ -48,7 +49,7 @@ export default class ErrorBoundary extends Component<Props, State> {
       this.setState({ status: this.t('list.backupDownloaded') });
     } catch (err) {
       this.setState({
-        status: this.t('common.error', { message: err instanceof Error ? err.message : String(err) }),
+        status: this.t('common.error', { message: virheTeksti(err, this.t) }),
       });
     }
   };

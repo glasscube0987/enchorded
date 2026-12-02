@@ -6,6 +6,7 @@
  */
 import type { CloudProvider } from './provider';
 import { avain } from '../nimiavaruus';
+import { SyncVirhe } from './virhe';
 
 const CLIENT_ID_KEY = avain('gdrive.clientId');
 const SCOPE = 'https://www.googleapis.com/auth/drive.file';
@@ -26,7 +27,7 @@ function loadGis(): Promise<void> {
     const script = document.createElement('script');
     script.src = 'https://accounts.google.com/gsi/client';
     script.onload = () => resolve();
-    script.onerror = () => reject(new Error('Google-kirjautumiskirjaston lataus epäonnistui'));
+    script.onerror = () => reject(new SyncVirhe('googleLibrary'));
     document.head.appendChild(script);
   });
 }
@@ -42,7 +43,7 @@ async function requestToken(): Promise<string> {
           accessToken = resp.access_token;
           resolve(resp.access_token);
         } else {
-          reject(new Error('Google-kirjautuminen epäonnistui: ' + (resp.error ?? 'tuntematon virhe')));
+          reject(new SyncVirhe('googleAuth', { detail: resp.error ?? '' }));
         }
       },
     });
@@ -57,7 +58,7 @@ async function driveFetch(token: string, url: string, init: RequestInit): Promis
   });
   if (!res.ok) {
     if (res.status === 401) accessToken = null;
-    throw new Error(`Google Drive -pyyntö epäonnistui (${res.status}): ${await res.text()}`);
+    throw new SyncVirhe('googleRequest', { status: res.status, detail: await res.text() });
   }
   return res.json();
 }

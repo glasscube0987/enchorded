@@ -60,6 +60,6 @@ test('väärästä tiedostosta tulee selvä virhe eikä jäsentimen viesti', asy
     mimeType: 'image/jpeg',
     buffer: Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00]),
   });
-  await expect(page.locator('main .status').last()).toContainText('Tiedosto ei ole Enchorded-varmuuskopio');
+  await expect(page.locator('main .status').last()).toContainText('not an Enchorded backup');
   await expect(page.locator('.song-card')).toHaveCount(0);
 });

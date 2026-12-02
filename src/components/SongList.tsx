@@ -35,6 +35,7 @@ import SettingsSheet from './SettingsSheet';
 import SwipeRow from './SwipeRow';
 import { useDialog } from './useDialog';
 import Brand from './Brand';
+import { virheTeksti } from '../lib/sync/virhe';
 
 interface Props {
   songs: Song[];
@@ -110,7 +111,7 @@ export default function SongList({
   useEffect(() => preloadIfNeeded(onMelodia), [onMelodia]);
 
   const errorText = (err: unknown) =>
-    t('common.error', { message: err instanceof Error ? err.message : String(err) });
+    t('common.error', { message: virheTeksti(err, t) });
 
   async function handleExport() {
     try {
