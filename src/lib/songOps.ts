@@ -9,7 +9,7 @@ import { barRowText, classifyLine } from './importText';
 import { transposeMelody } from './melody';
 import { getSections } from './sections';
 import { dedupeTags } from './tags';
-import type { ChordAnchor, LyricLine, Melody, SectionMark, Song } from './types';
+import type { Annotation, ChordAnchor, LyricLine, Melody, SectionMark, Song } from './types';
 import { uid } from './types';
 
 function touch(song: Song): Song {
@@ -392,6 +392,51 @@ export function duplicateSection(song: Song, blockId: string): Song {
   const lines = [...song.lines];
   lines.splice(block.end, 0, ...copies);
   return touch({ ...song, lines });
+}
+
+/**
+ * Koko laulun kopio: uudet tunnukset laululle, riveille ja soinnuille, osiot ja
+ * melodiat mukana. Rivit kopioi sama `copyLine` kuin rivin ja osion
+ * monistuksessa, joten kopioon ei voi unohtua kenttää jonka ne muistavat.
+ *
+ * Palauttaa myös vanhojen rivitunnusten kuvauksen uusiin: merkinnät kuuluvat
+ * riviin tunnuksella, ja kopion merkinnät on siirrettävä kopion riveille
+ * (`copyAnnotations`). Settiin kopio ei mene: setti on esitysjärjestys, ja
+ * sama laulu kahdesti siinä olisi yllätys.
+ */
+export function duplicateSong(song: Song, title: string): { song: Song; lineIds: Record<string, string> } {
+  const lineIds: Record<string, string> = {};
+  const lines = song.lines.map((line) => {
+    const copy = copyLine(line);
+    lineIds[line.id] = copy.id;
+    return copy;
+  });
+  const now = Date.now();
+  return {
+    song: {
+      ...song,
+      id: uid(),
+      title,
+      lines,
+      ...(song.tags ? { tags: [...song.tags] } : {}),
+      createdAt: now,
+      updatedAt: now,
+    },
+    lineIds,
+  };
+}
+
+/**
+ * Merkintöjen kopiot kopioidun laulun riveille. Merkintä jonka riviä ei enää
+ * ole jätetään pois: sitä ei piirretä alkuperäisessäkään.
+ */
+export function copyAnnotations(notes: Annotation[], songId: string, lineIds: Record<string, string>): Annotation[] {
+  const now = Date.now();
+  return notes.flatMap((note) => {
+    const lineId = lineIds[note.lineId];
+    if (!lineId) return [];
+    return [{ ...note, id: uid(), songId, lineId, points: [...note.points], createdAt: now } as Annotation];
+  });
 }
 
 /** Rivin kopio heti sen alle. */

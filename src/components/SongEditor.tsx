@@ -71,6 +71,8 @@ interface Props {
   canUndo: boolean;
   onBack: () => void;
   onDelete: () => void;
+  /** Kopio laulusta merkintöineen; avautuu editoriin. */
+  onDuplicate: () => void;
   /** Live-tila avataan App-tasolla, jotta se voi selata settilistan läpi. */
   onLive: () => void;
   /**
@@ -105,6 +107,7 @@ export default function SongEditor({
   canUndo,
   onBack,
   onDelete,
+  onDuplicate,
   onLive,
   autoFocusFirstLine = false,
 }: Props) {
@@ -133,6 +136,7 @@ export default function SongEditor({
   }
   const [tagsOpen, setTagsOpen] = useState(false);
   const [poistoAuki, setPoistoAuki] = useState(false);
+  const [monistusAuki, setMonistusAuki] = useState(false);
   const nimirivi = useRef<HTMLDivElement>(null);
   const [nimiNakyvissa, setNimiNakyvissa] = useState(true);
 
@@ -518,6 +522,7 @@ export default function SongEditor({
           <button disabled={pdfKesken} onClick={() => void viePdf()}>
             {t('editor.exportPdf')}
           </button>
+          <button onClick={() => setMonistusAuki(true)}>{t('editor.duplicateSong')}</button>
           <button
             className="danger"
             onClick={() => setPoistoAuki(true)}
@@ -545,6 +550,20 @@ export default function SongEditor({
             onDelete();
           }}
           onCancel={() => setPoistoAuki(false)}
+        />
+      )}
+      {/* Vahvistus kertoo mitä kopioon tulee: nauhoitteiden puuttuminen
+          yllättäisi muuten vasta kopiota avattaessa. */}
+      {monistusAuki && (
+        <ConfirmSheet
+          title={t('editor.confirmDuplicate', { title: song.title || t('app.untitled') })}
+          message={t('editor.duplicateHint')}
+          confirmLabel={t('editor.duplicateConfirm')}
+          onConfirm={() => {
+            setMonistusAuki(false);
+            onDuplicate();
+          }}
+          onCancel={() => setMonistusAuki(false)}
         />
       )}
       {tagsOpen && (

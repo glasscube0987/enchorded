@@ -5,8 +5,10 @@ import SongList from './components/SongList';
 import {
   deleteSetlist as dbDeleteSetlist,
   deleteSong as dbDeleteSong,
+  listAnnotations,
   listSetlists,
   listSongs,
+  saveAnnotations,
   saveRecording,
   saveSetlist,
   saveSong,
@@ -20,6 +22,7 @@ import { requestPersistence } from './lib/persist';
 import { AUTO_BACKUP_CHECK_MS, markLibraryChanged, maybeAutoBackup } from './lib/sync/autoBackup';
 import type { Setlist, Song } from './lib/types';
 import { esimerkkiLaulu } from './lib/esimerkki';
+import { copyAnnotations, duplicateSong } from './lib/songOps';
 import { newSong, uid } from './lib/types';
 import { guard, onFailure, reportFailure, type Failure } from './lib/failures';
 import { ideaTitle } from './lib/ideas';
@@ -168,6 +171,24 @@ export default function App() {
   const addExample = useCallback(() => startSong(esimerkkiLaulu(lang)), [lang, startSong]);
 
   /*
+   * Monistus: kopio avautuu heti, ja merkinnät kopioidaan sen riveille
+   * taustalla. Nauhoitteet jäävät alkuperäiseen – ne ovat megatavuja, ja
+   * idea on yhden version luonnos eikä kuulu kopiolle.
+   */
+  const duplicate = useCallback(
+    (song: Song) => {
+      const title = translate(lang, 'editor.copyTitle', { title: song.title || translate(lang, 'app.untitled') });
+      const { song: kopio, lineIds } = duplicateSong(song, title);
+      startSong(kopio);
+      guard(
+        'save',
+        listAnnotations(song.id).then((notes) => saveAnnotations(copyAnnotations(notes, kopio.id, lineIds))),
+      );
+    },
+    [lang, startSong],
+  );
+
+  /*
    * Nauhoitettu idea. Laulu syntyy vasta tässä, kun nauhoite on jo olemassa:
    * peruutettu tai epäonnistunut nauhoitus ei siis jätä kantaan mitään.
    *
@@ -273,6 +294,7 @@ export default function App() {
           canUndo={history.length > 0}
           onBack={() => setView({ name: 'list' })}
           onDelete={() => deleteSong(editing.id)}
+          onDuplicate={() => duplicate(editing)}
           onLive={() => setLive({ ids: [editing.id], index: 0 })}
           autoFocusFirstLine={view.name === 'editor' && view.focus}
         />

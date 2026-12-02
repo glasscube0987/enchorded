@@ -178,6 +178,16 @@ export async function saveAnnotation(note: Annotation): Promise<void> {
   merkinnatMuuttuivat();
 }
 
+/** Monta merkintää yhdellä transaktiolla ja yhdellä tapahtumalla (laulun monistus). */
+export async function saveAnnotations(notes: Annotation[]): Promise<void> {
+  if (notes.length === 0) return;
+  const db = await openDb();
+  const tx = db.transaction('annotations', 'readwrite');
+  for (const note of notes) tx.objectStore('annotations').put(note);
+  await txDone(tx);
+  merkinnatMuuttuivat();
+}
+
 export async function deleteAnnotation(id: string): Promise<void> {
   const db = await openDb();
   const tx = db.transaction('annotations', 'readwrite');

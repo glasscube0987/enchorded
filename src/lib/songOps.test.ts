@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   barsFromLine,
+  copyAnnotations,
   duplicateLine,
+  duplicateSong,
   insertLineAfter,
   DEFAULT_BARS,
   editLineText,
@@ -19,7 +21,7 @@ import {
   transposeOffset,
   transposeSong,
 } from './songOps';
-import type { Song } from './types';
+import type { Annotation, Song } from './types';
 
 function makeSong(): Song {
   return {
@@ -576,5 +578,77 @@ describe('melodiarivi', () => {
   it('melodiariviä ei yhdistetä sanoitusriviin', () => {
     const song = setLineMelody(makeSong(), 'l1', riffi);
     expect(mergeLineWithPrevious(song, 'l2')).toBe(song);
+  });
+});
+
+describe('duplicateSong ja copyAnnotations', () => {
+  const alku = (): Song => ({
+    ...makeSong(),
+    tags: ['cover'],
+    transpose: 2,
+    lines: [
+      { ...makeSong().lines[0], section: { kind: 'verse' } },
+      makeSong().lines[1],
+      {
+        id: 'l3',
+        text: '',
+        chords: [],
+        bars: ['Am', 'F'],
+        repeats: [{ start: true }, { end: true }],
+        melody: { meter: '4/4', notes: [{ midi: 69, len: 4, chord: 'Am' }] },
+      },
+    ],
+  });
+
+  it('kopio on sama laulu uusin tunnuksin ja uudella nimellä', () => {
+    const vanha = alku();
+    const { song, lineIds } = duplicateSong(vanha, 'Testi (kopio)');
+    expect(song.id).not.toBe(vanha.id);
+    expect(song.title).toBe('Testi (kopio)');
+    expect(song.songKey).toBe('Am');
+    expect(song.transpose).toBe(2);
+    expect(song.tags).toEqual(['cover']);
+    expect(song.createdAt).toBeGreaterThan(vanha.createdAt);
+
+    // Sisältö sama, tunnukset uudet: osiot, tahdit, kertaukset ja melodia mukana.
+    const ilmanTunnuksia = (s: Song) =>
+      s.lines.map(({ id: _id, chords, ...muut }) => ({ ...muut, chords: chords.map(({ id: _c, ...c }) => c) }));
+    expect(ilmanTunnuksia(song)).toEqual(ilmanTunnuksia(vanha));
+    const vanhat = new Set([...vanha.lines.map((l) => l.id), ...vanha.lines.flatMap((l) => l.chords.map((c) => c.id))]);
+    for (const l of song.lines) {
+      expect(vanhat.has(l.id)).toBe(false);
+      for (const c of l.chords) expect(vanhat.has(c.id)).toBe(false);
+    }
+    expect(Object.keys(lineIds)).toEqual(['l1', 'l2', 'l3']);
+    expect(Object.values(lineIds)).toEqual(song.lines.map((l) => l.id));
+  });
+
+  it('kopio ei jaa taulukoita alkuperäisen kanssa', () => {
+    const vanha = alku();
+    const { song } = duplicateSong(vanha, 'x');
+    expect(song.tags).not.toBe(vanha.tags);
+    expect(song.lines[2].bars).not.toBe(vanha.lines[2].bars);
+    expect(song.lines[2].melody!.notes).not.toBe(vanha.lines[2].melody!.notes);
+  });
+
+  it('merkinnät siirtyvät kopion riveille, orvot jäävät pois', () => {
+    const notes: Annotation[] = [
+      { id: 'a1', songId: 's1', lineId: 'l1', unit: 'em', color: '#fff', createdAt: 1, width: 0.1, points: [0, 0, 1, 1] },
+      { id: 'a2', songId: 's1', lineId: 'poistettu', unit: 'em', color: '#fff', createdAt: 1, width: 0.1, points: [0, 0] },
+      {
+        id: 'a3', songId: 's1', lineId: 'l2', unit: 'em', color: '#fff', createdAt: 1, kind: 'text',
+        x: 1, y: 2, text: 'capo 3', size: 1, font: 'sans', bold: false, italic: false, boxed: false, points: [], width: 0,
+      },
+    ];
+    const kuvaus = { l1: 'u1', l2: 'u2' };
+    const kopiot = copyAnnotations(notes, 'uusi', kuvaus);
+    expect(kopiot.map((n) => [n.songId, n.lineId])).toEqual([
+      ['uusi', 'u1'],
+      ['uusi', 'u2'],
+    ]);
+    expect(kopiot.every((n) => !['a1', 'a2', 'a3'].includes(n.id))).toBe(true);
+    expect(kopiot[0].points).toEqual([0, 0, 1, 1]);
+    expect(kopiot[0].points).not.toBe(notes[0].points);
+    expect(kopiot[1]).toMatchObject({ kind: 'text', text: 'capo 3', x: 1, y: 2 });
   });
 });
