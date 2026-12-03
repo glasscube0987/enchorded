@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:chromium": "playwright test --project=chromium",
-    "build:beta": "tsc --noEmit && vite build --mode beta --outDir dist-beta"
+    "build:beta": "tsc --noEmit && vite build --mode beta --outDir dist-beta",
+    "kuvat": "npm run build && node scripts/kuvat.mjs"
   },
   "dependencies": {
     "abcjs": "6.6.4",

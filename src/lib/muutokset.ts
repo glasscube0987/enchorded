@@ -21,6 +21,7 @@ export const MUUTOKSET: Muutos[] = [
     versio: '0.5.0',
     pvm: '2026-12-02',
     fi: [
+      'Sovelluksen osoite on nyt glasscube0987.github.io/enchorded. Selaimessa kirjasto siirtyy itsestään; kotiruudun sovellus asennetaan uudesta osoitteesta, ja kirjasto palautetaan tarvittaessa varmuuskopiosta.',
       'Versio ja muutosloki näkyvät asetuksissa kohdassa Tietoja.',
       'Testiversiolla on oma osoite ja oma kirjasto, erillään oikeasta sovelluksesta.',
       'Laulun voi monistaa.',
@@ -29,6 +30,7 @@ export const MUUTOKSET: Muutos[] = [
       'Päivityksen jälkeen vanhat tiedostot poistuvat laitteen välimuistista.',
     ],
     en: [
+      'The app now lives at glasscube0987.github.io/enchorded. In the browser your library moves over by itself; install the home screen app again from the new address and restore a backup if needed.',
       'The version and this changelog are in Settings under About.',
       'The test version has its own address and its own library, separate from the real app.',
       'Songs can be duplicated.',

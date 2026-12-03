@@ -20,6 +20,7 @@ npm run test:e2e            # chromium + webkit
 npm run build               # tsc --noEmit && vite build -> dist/
 npm run build:beta          # testiversio -> dist-beta/ (oma kanta ja avaimet)
 npm run preview             # tuotantobuildin esikatselu
+npm run kuvat               # build ja kuvakaappaukset 393×852 -> kuvat/
 ```
 
 Yksi yksikkötestitiedosto: `npx vitest run src/lib/annotate.test.ts`
@@ -426,30 +427,45 @@ iOS-Safarilla sitä ei ole todennettu kumpaankaan suuntaan.
 
 Kuvakaappaukset ovat löytäneet toistuvasti vikoja, joita testit eivät näe
 (päällekkäinen väri­hierarkia, ruudun ulkopuolelle valuva painike, kahdelle
-riville kiertyvä työkalurivi). Käyttöliittymää muuttaessa kannattaa ottaa
-kuvakaappaus puhelimen koolla.
+riville kiertyvä työkalurivi). Käyttöliittymää muuttaessa otetaan kuvat
+puhelimen koolla ja **katsotaan ne**: `npm run kuvat` kylvää kirjaston
+(melodia tabeineen, osiot, sointurivi, setti, merkintä) ja kuvaa listan,
+editorin, live-tilan ja asetukset (`scripts/kuvat.mjs`; `--kieli=en`,
+`--vain=lista,live`). Uutta näkymää varten skriptiin lisätään kuva.
 
 **Testiversiolla on oma tallennus.** Kaikki github.io-osoitteet ovat sama
-alkuperä, joten `/sanoittaja/beta/` jakaisi muuten oikean sovelluksen kannan ja
+alkuperä, joten `/enchorded/beta/` jakaisi muuten oikean sovelluksen kannan ja
 asetukset. `vite build --mode beta` asettaa kanavan (`lib/nimiavaruus.ts`), ja
-beta käyttää kantaa `sanoittaja-beta` ja avaimia `sanoittaja-beta.*`. Siksi
+beta käyttää kantaa `enchorded-beta` ja avaimia `enchorded-beta.*`. Siksi
 **avainta ei kirjoiteta literaalina** vaan `avain('nimi')`, ja uusi avain
 lisätään `nimiavaruus.test.ts`:n luetteloon – testi vartioi, että oikean
 sovelluksen nimet pysyvät tavulleen ennallaan. Service workerin välimuisti on
 samasta syystä kanavan etuliitteellä, ja `activate` poistaa vain oman
 kanavansa vanhat välimuistit sekä `/assets/`-tiedostot joita julkaisu ei enää
 sisällä (lista kirjoitetaan buildissa `sw.js`:ään); aiemmin se poisti kaikki
-muut välimuistit ja olisi pyyhkinyt toisen kanavan. Varmuuskopion tunniste
-`app: 'sanoittaja'` ja tapahtumien nimet eivät ole tallennusta eivätkä muutu.
+muut välimuistit ja olisi pyyhkinyt toisen kanavan.
 
-**Nimi vaihtui, tallennus ei.** Sovellus on käyttäjälle Enchorded
-(`app.name`, `index.html`, manifesti, varmuuskopion tiedostonimi), mutta
-kannan nimi, localStorage-avaimet (`sanoittaja.*`), repo, osoite ja
-varmuuskopion tiedostomuodon tunniste (`app: 'sanoittaja'`) ovat ennallaan.
-Kannan tai avainten nimen vaihto hävittäisi laitteelta kirjaston ja
-asetukset, ja tunnisteen vaihto saisi vanhemman version torjumaan uudet
-kopiot. Pilvihaku tunnistaa myös aiemman nimen kopiot (`isBackupFileName`),
-ja Google Drive jatkaa aiemman nimen kansiossa, jos uutta ei ole.
+**Nimi vaihtui (Sanoittaja → Enchorded).** Ensin vain käyttäjälle näkyvä
+nimi (marraskuu 2026), sitten joulukuussa myös repo, osoite
+(`…github.io/enchorded/`), kanta ja avaimet (`enchorded`, `enchorded.*`).
+Sovellus jäi GitHub Pagesiin, joten **alkuperä ei vaihtunut**, vain polku:
+laitteella oleva kirjasto oli yhä saatavilla vanhalla nimellä. `lib/muutto.ts`
+kopioi sen käynnistyksessä kerran uudelle nimelle – vain tyhjään kantaan, ja
+vanhaa ei poisteta, joten siirto ei voi hävittää mitään. iPhonen kotiruudun
+sovelluksella on oma tallennuksensa, joten uudesta osoitteesta asennettu
+palautetaan varmuuskopiosta. Kolme asiaa ei vaihtunut tarkoituksella:
+
+- **Varmuuskopion tiedostomuodon tunniste `app: 'sanoittaja'`.** Se on
+  tiedostomuodon merkki eikä nimi; vaihto saisi vanhemman version torjumaan
+  uudet kopiot.
+- **Vanhan nimen kopioiden tunnistus pilvessä** (`isBackupFileName`) ja Google
+  Driven vanha kansio, jota jatketaan jos uutta ei ole.
+- **Siirron vanhat nimet** (`VANHA_KANTA`, `VANHA_ETULIITE`), kunnes yksikään
+  laite ei enää aja nimenvaihtoa edeltävää versiota – viimeistään
+  natiivikuoren myötä siirto ja ne poistetaan.
+
+Ennen siirron poistoa kannan tai avaimen nimeä ei vaihdeta: vaihto ilman
+siirtoa näyttäisi laitteella tyhjän kirjaston.
 
 **Kuvakkeen osoitteissa on versio.** Kuvaketiedostojen nimet eivät muutu,
 joten uusi kuvake jäi julkaisun jälkeen service workerin ja selaimen
@@ -458,6 +474,37 @@ tiivisteen `?v=`-parametriksi kaikkiin kuvakeosoitteisiin (`index.html`,
 manifesti), ja `laatu.spec.ts` kaatuu jos versio ei vastaa kuvaketta. Kun
 kuvake muuttuu, aja skripti. iOS:n kotivalikko ei silti päivitä kerran
 lisättyä kuvaketta – se vaatii sovelluksen lisäämisen uudelleen.
+
+## Istunnon työtapa
+
+Kertyneet käytännöt, joita tämä tiedosto ei muuten kerro. Ne koskevat myös
+uutta istuntoa, joka ei näe aiempia keskusteluja.
+
+- **Kieli:** käyttäjälle suomeksi, kuten koodin kommentit, testien nimet ja
+  commit-viestit. Käyttäjän sähköpostiosoite ei kuulu repoon eikä ulkoisiin
+  pyyntöihin; palauteosoite (`lib/palaute.ts`) tulee käyttäjältä.
+- **Erän kulku:** suunnitelma → kysymys käyttäjälle, jos jokin kohta on
+  ristiriidassa tämän tiedoston kanssa → toteutus pieninä committeina → testit
+  ja sabotointi → kuvat → haara-CI vihreäksi → käyttäjä kokeilee betassa →
+  `main` vain luvalla. Erä nostaa version ja kirjoittaa muutoslokin.
+- **Jokainen uusi testi sabotoidaan kerran:** koodia muutetaan niin, että
+  testin pitää kaatua, ja tarkistetaan että se kaatuu oikeasta syystä. Kaksi
+  ansaa: sabotaasin on käännyttävä (muuten `tsc` kaataa esikatselupalvelimen ja
+  «kaatuminen» on väärä), ja tiedosto palautetaan omasta kopiosta eikä
+  `git checkout`illa, joka hävittäisi keskeneräisen työn. Jos sabotaasi menee
+  läpi, testi ei mittaa sitä mitä luultiin – korjaa testi.
+- **Epävakaa testi tutkitaan, ei uusita.** Toista `--repeat-each=20`,
+  kuormassa koko sarja; lue CI:n loki. Yksi «epävakaa» testi oli oikea vika
+  («capo 3» → «apo 3»).
+- **«Yhdistä ja julkaise»** tarkoittaa: haara on `main`in jatke
+  (`git merge-base --is-ancestor origin/main HEAD`), viedään fast-forwardina
+  (`git push origin HEAD:refs/heads/main`), ja julkaisuajo seurataan loppuun.
+- **CI:n seuranta tässä ympäristössä:** `gh`-komennoista toimii vain REST,
+  esim. `gh api "repos/<omistaja>/<repo>/actions/runs?head_sha=<sha>"`,
+  `…/runs/<id>/jobs` ja lokit `…/actions/jobs/<id>/logs`.
+- **Asetuksia joita istunto ei voi tehdä** (GitHubin ympäristösäännöt ja
+  repon nimi, Dropboxin ja Googlen konsolit, DNS) pyydetään käyttäjältä
+  täsmällisin askelin; esto kerrotaan eikä sitä kierretä.
 
 ## Julkaisu
 

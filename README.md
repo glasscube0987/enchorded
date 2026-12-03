@@ -1,4 +1,6 @@
-# Sanoittaja 🎵
+# Enchorded 🎵
+
+*(Aiemmin Sanoittaja.)*
 
 Mobiilisovellus (PWA) lauluntekijöille: kirjaa laulun sanat kun ne syntyvät, merkitse
 sointumerkit minkä tahansa merkin kohdalle, transponoi yhdellä napautuksella, nauhoita
@@ -136,7 +138,7 @@ demoja puhelimella ja vie kaikki pilveen.
   ”Palauta” lukee tiedoston takaisin.
 - **Varmuuskopio pilveen** – sama palautuva paketti **Dropboxiin** (OAuth PKCE) tai
   **Google Driveen** (OAuth) yhdellä napautuksella asetusten Kirjasto-osiosta. Tiedosto on
-  päivätty (`sanoittaja-varmuuskopio-2026-08-03.json`), joten pilveen kertyy
+  päivätty (`enchorded-varmuuskopio-2026-08-03-iPhone-a3f1.json`), joten pilveen kertyy
   historiaa päivä kerrallaan, ja ”Palauta” lukee sen sellaisenaan takaisin.
   Tiedostot menevät kunkin käyttäjän *omaan* pilvitiliin, eivät kehittäjän.
 - **Automaattinen varmuuskopio** – kun Dropboxiin on kerran kirjauduttu, kirjasto
@@ -216,11 +218,11 @@ demoja puhelimella ja vie kaikki pilveen.
   sähköpostilla samasta osiosta, versio ja laite valmiina viestissä (painike
   näkyy kun palauteosoite on asetettu, `src/lib/palaute.ts`).
 
-**Sovellus verkossa:** <https://glasscube0987.github.io/sanoittaja/> – avaa puhelimen
+**Sovellus verkossa:** <https://glasscube0987.github.io/enchorded/> – avaa puhelimen
 selaimella ja valitse ”Lisää Koti-valikkoon / aloitusnäytölle”, niin äppi asentuu kuin
 natiivisovellus ja toimii myös offline.
 
-**Testiversio:** <https://glasscube0987.github.io/sanoittaja/beta/> – sama sovellus
+**Testiversio:** <https://glasscube0987.github.io/enchorded/beta/> – sama sovellus
 tulevilla muutoksilla. Sillä on **oma kirjastonsa**, erillään oikeasta
 sovelluksesta, joten siellä kokeillut laulut eivät sekoitu oikeisiin. Kotiruudulle
 asennettuna se näkyy nimellä «Enchorded β», ja yläpalkissa on BETA-merkki.
@@ -259,7 +261,7 @@ ja PWA-asennus toimivat puhelimessa.
 
 **Dropbox on valmiiksi käytössä:** sovelluksella on oma Dropbox-sovelluksensa,
 joten käyttäjän tarvitsee vain kirjautua. Data menee silti kunkin käyttäjän
-*omalle* Dropbox-tilille kansioon `Apps/Sanoittaja/`. Google Drive tarvitsee
+*omalle* Dropbox-tilille sovelluksen kansioon (`Apps/Chordlog/`, Dropbox-sovelluksen nimen mukaan). Google Drive tarvitsee
 edelleen oman OAuth client id:n asetuksissa (⚙︎ / ”Pilviasetukset”), ja
 varmuuskopiotiedosto (”Varmuuskopioi” / ”Palauta”) toimii ilman mitään tunnuksia.
 
@@ -277,8 +279,8 @@ Asetuskentän täyttäminen ohittaa sisäänrakennetun tunnuksen.
    ja vienti kaatuu `missing_scope`-virheeseen.
 5. **Settings**-välilehti → **Redirect URIs**: lisää äpin osoite *täsmälleen*
    sellaisena kuin se on osoiterivillä, päättävä kauttaviiva mukaan lukien:
-   `https://glasscube0987.github.io/sanoittaja/` (ja testiversiolle
-   `https://glasscube0987.github.io/sanoittaja/beta/`). Sovellus lähettää
+   `https://glasscube0987.github.io/enchorded/` (ja testiversiolle
+   `https://glasscube0987.github.io/enchorded/beta/`). Sovellus lähettää
    `window.location.origin + window.location.pathname`, ja Dropbox vaatii
    merkintarkan osuman.
 6. Kopioi **App key** ja syötä se äpin pilviasetuksiin.
@@ -299,7 +301,7 @@ kirjautumatta. Testaa ensin Safarissa ja sen jälkeen asennetussa äpissä.
 Luo OAuth client id (Web application) Google Cloud Consolessa, ota *Drive API*
 käyttöön ja lisää äpin osoite sallittuihin JavaScript-lähteisiin. Oikeus on
 `drive.file`, joten sovellus näkee vain itse luomansa tiedostot; varmuuskopiot
-menevät kansioon `Sanoittaja`.
+menevät kansioon `Enchorded` (tai aiemman nimen kansioon `Sanoittaja`, jos se on jo olemassa).
 
 ## Arkkitehtuuri
 

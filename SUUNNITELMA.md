@@ -1,4 +1,4 @@
-# Sanoittajan kehityssuunnitelma
+# Enchordedin kehityssuunnitelma
 
 Tämä tiedosto kertoo **mitä tehdään seuraavaksi ja miksi siinä järjestyksessä**.
 Arkkitehtuurin säännöt ja niiden perustelut ovat `CLAUDE.md`:ssä; tänne kuuluu
@@ -10,7 +10,8 @@ sanoituslaput, jotka toimivat lavalla, ja omat laulut, jotka pysyvät tallessa.
 Päivitetty 2.12.2026: järjestys uusittu erästä 5 eteenpäin markkinakatsauksen
 perusteella. Erät 1–4 ennallaan. (1.12.2026: erät 3a, 3b ja 4 tehty; sen
 jälkeen myös settilistan raahausjärjestys ja oma PDF-vienti. 2.12.2026: erä 5
-tehty haarassa, versio 0.5.0.)
+tehty haarassa, versio 0.5.0. 3.12.2026: nimenvaihto loppuun – repo, osoite
+`…github.io/enchorded/`, kanta ja avaimet; kirjasto siirtyy laitteella itsestään.)
 
 ## Järjestys
 
@@ -224,8 +225,8 @@ syöttönäkymässä: kielet × kohdat, napautus ja nauhan numero.
 
 **Tehty (erä 5, versio 0.5.0):**
 
-- **Testiosoite** `/sanoittaja/beta/` omalla kannalla ja avaimilla
-  (`sanoittaja-beta`), omalla kotiruudun nimellä ja BETA-merkillä. Haaran push
+- **Testiosoite** `/enchorded/beta/` omalla kannalla ja avaimilla
+  (`enchorded-beta`), omalla kotiruudun nimellä ja BETA-merkillä. Haaran push
   julkaisee betan, `main` molemmat. Oikean sovelluksen tallennuksen nimet eivät
   muuttuneet, ja yksikkötesti vartioi sitä.
 - **Versio ja muutosloki** asetusten Tietoja-osiossa (versio, commit, päivä);
@@ -249,7 +250,7 @@ syöttönäkymässä: kielet × kohdat, napautus ja nauhan numero.
   oikealla iPhonella, samoin asennusohjeen sanamuoto suomeksi.
 - **Haaran beta-julkaisu** vaatii `github-pages`-ympäristön haarasäännön
   (`claude/*`), ja betan Dropbox-kirjautuminen paluuosoitteen
-  `…/sanoittaja/beta/`.
+  `…/enchorded/` ja `…/enchorded/beta/`.
 - **Käyttötilasto** jätettiin tästä erästä tarkoituksella pois: palvelu ja
   tietosuojaseloste päätetään ennen erää 8.
 
@@ -350,9 +351,12 @@ ole. Arkkitehtuuri on jo valmisteltu tähän – selain-API:t ovat omissa
 moduuleissaan (`db.ts`, `recorder.ts`, `print.ts`, `reload.ts`, `sync/`).
 
 - Capacitor-kuori, App Store ja Google Play.
-- Oma verkkotunnus ja osoitteen siirto pois /sanoittaja-polusta **samalla
-  kertaa** (vaatii asentamisen uudelleen, joten vain kerran). Siirtymäpolku
-  PWA-käyttäjille: varmuuskopio vanhassa osoitteessa → palautus uudessa.
+- Sovelluksen oma osoite verkkotunnuksen alle (nyt `…github.io/enchorded/`;
+  verkkotunnus on landing pagella). Uusi alkuperä ei näe laitteella olevaa
+  kirjastoa, joten siirtymäpolku on varmuuskopio vanhassa osoitteessa →
+  palautus uudessa; tehdään kerran, natiivikuoren yhteydessä.
+- Nimenvaihdon siirron (`lib/muutto.ts`) ja sen vanhojen nimien poisto, kun
+  mikään laite ei enää aja nimenvaihtoa edeltävää versiota.
 - Maksut sovelluskaupan kautta hinnoittelupäätöksen mukaan.
 - Kauppasivu (nimi, avainsanat, kuvakaappaukset) suomeksi ja englanniksi.
 
@@ -397,7 +401,7 @@ Ei järjestyksessä, eikä ennen kuin maksavia käyttäjiä on:
 - **Viat ja ideat GitHub Issuesiin**, ei keskusteluun.
 
 - **Testiversio ennen `main`ia.** Haaran push julkaisee sen
-  `/sanoittaja/beta/`-osoitteeseen omalla kirjastollaan; muutos kokeillaan
+  `/enchorded/beta/`-osoitteeseen omalla kirjastollaan; muutos kokeillaan
   puhelimella siellä, ja `main` päivittää oikean sovelluksen.
 - **Erä nostaa versiota ja kirjoittaa muutoslokin** (`lib/muutokset.ts`).
 
@@ -411,9 +415,10 @@ Vielä tekemättä:
 - **Nimi: Enchorded** (päätetty 27.11.2026; samaa perhettä kuin Ensounded
   Studio). Tarkistamatta: sovelluskaupat, verkkotunnukset (.com/.app/.fi),
   tavaramerkit (PRH, EUIPO) ja some-tunnukset; yleinen verkkohaku ei löytänyt
-  samannimistä. Lähin on «enChord»-niminen iPad-sovellus. Osoite on yhä
-  /sanoittaja; sen vaihto kannattaa tehdä kerralla oman verkkotunnuksen
-  kanssa, koska se vaatii sovelluksen asentamisen uudelleen.
+  samannimistä. Lähin on «enChord»-niminen iPad-sovellus. Verkkotunnus on
+  hankittu ja sillä on landing page (`enchorded-site`); sovellus on
+  `…github.io/enchorded/` natiivikuoreen asti. Repo, osoite ja sisäiset nimet
+  vaihdettiin 3.12.2026.
 - **Hinnoittelu** ja se, mikä on maksullista. *Ehdotus (markkinakatsaus
   1.12.2026):* ilmaisversio ilman laulumäärän rajaa – lauluntekijän kirjasto
   kasvaa ideoista, ja raja osuisi juuri ydinkäyttäjään. Pro (setit, polkimet,
