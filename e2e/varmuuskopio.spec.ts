@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { avaaLista, dropboxViennit, kirjauduDropboxiin, pysaytaDropbox, kirjastoToiminto } from './apu';
 
-const AVAIN = 'sanoittaja.lastBackup';
+const AVAIN = 'enchorded.lastBackup';
 
 test('ilman varmuuskopiota listalla on huomautus', async ({ page }) => {
   await avaaLista(page);
@@ -109,7 +109,7 @@ test('kirjasto varmuuskopioituu pilveen taustalla ilman käyttäjän toimia', as
   await pysaytaDropbox(page);
   await avaaLista(page);
   await kirjauduDropboxiin(page);
-  await page.evaluate(() => localStorage.setItem('sanoittaja.libraryChanged', String(Date.now())));
+  await page.evaluate(() => localStorage.setItem('enchorded.libraryChanged', String(Date.now())));
 
   // Ei yhtään napautusta: pelkkä sovelluksen käynnistys riittää.
   await page.reload();
@@ -126,8 +126,8 @@ test('taustakopio ei toistu ennen kuin väli on kulunut', async ({ page }) => {
   await avaaLista(page);
   await kirjauduDropboxiin(page);
   await page.evaluate(() => {
-    localStorage.setItem('sanoittaja.libraryChanged', String(Date.now() - 3 * 3_600_000));
-    localStorage.setItem('sanoittaja.autoBackup.at', String(Date.now() - 3_600_000));
+    localStorage.setItem('enchorded.libraryChanged', String(Date.now() - 3 * 3_600_000));
+    localStorage.setItem('enchorded.autoBackup.at', String(Date.now() - 3_600_000));
   });
 
   await page.reload();
@@ -171,7 +171,7 @@ test('käsin otettu pilvikopio ei laukaise taustakopiota heti perään', async (
   // Tallennus on viivästetty; ilman odotusta merkintää ei olisi vielä tehty
   // eikä testi kertoisi mitään.
   await expect
-    .poll(() => page.evaluate(() => localStorage.getItem('sanoittaja.libraryChanged')))
+    .poll(() => page.evaluate(() => localStorage.getItem('enchorded.libraryChanged')))
     .not.toBeNull();
 
   await page.reload();

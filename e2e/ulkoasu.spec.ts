@@ -31,7 +31,7 @@ async function kylvaVeto(page: Page, color: string): Promise<void> {
   await page.evaluate(
     (vari) =>
       new Promise<void>((resolve, reject) => {
-        const req = indexedDB.open('sanoittaja');
+        const req = indexedDB.open('enchorded');
         req.onsuccess = () => {
           const tx = req.result.transaction('annotations', 'readwrite');
           tx.objectStore('annotations').put({
@@ -291,7 +291,7 @@ test.describe('musteet', () => {
     const tallessa = await page.evaluate(
       () =>
         new Promise<string>((resolve) => {
-          const req = indexedDB.open('sanoittaja');
+          const req = indexedDB.open('enchorded');
           req.onsuccess = () => {
             const get = req.result.transaction('annotations').objectStore('annotations').get('veto');
             get.onsuccess = () => resolve(get.result.color);

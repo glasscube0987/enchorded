@@ -46,12 +46,12 @@ describe('lyricSize', () => {
 
   /* Käsin muokattu tai vanhentunut arvo ei saa päätyä CSS:ään sellaisenaan. */
   it('siivoaa roskan oletukseksi', () => {
-    muisti({ 'sanoittaja.lyricSize': 'iso' });
+    muisti({ 'enchorded.lyricSize': 'iso' });
     expect(loadLyricSize()).toBe(DEFAULT_LYRIC_SIZE);
   });
 
   it('rajaa myös tallennetun liian suuren arvon luettaessa', () => {
-    muisti({ 'sanoittaja.lyricSize': '400' });
+    muisti({ 'enchorded.lyricSize': '400' });
     expect(loadLyricSize()).toBe(LYRIC_SIZE_MAX);
   });
 

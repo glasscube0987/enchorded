@@ -631,7 +631,7 @@ test('vanhat leveyteen suhteutetut merkinnät poistuvat', async ({ page }) => {
   await page.evaluate(
     () =>
       new Promise<void>((resolve, reject) => {
-        const req = indexedDB.open('sanoittaja');
+        const req = indexedDB.open('enchorded');
         req.onsuccess = () => {
           const tx = req.result.transaction('annotations', 'readwrite');
           tx.objectStore('annotations').put({
@@ -660,7 +660,7 @@ test('vanhat leveyteen suhteutetut merkinnät poistuvat', async ({ page }) => {
   const jaljella = await page.evaluate(
     () =>
       new Promise<number>((resolve, reject) => {
-        const req = indexedDB.open('sanoittaja');
+        const req = indexedDB.open('enchorded');
         req.onsuccess = () => {
           const get = req.result.transaction('annotations').objectStore('annotations').getAll();
           get.onsuccess = () => {
@@ -712,7 +712,7 @@ test('merkinnät katoavat laulun mukana', async ({ page }) => {
   const jaljella = await page.evaluate(
     () =>
       new Promise<number>((resolve, reject) => {
-        const req = indexedDB.open('sanoittaja');
+        const req = indexedDB.open('enchorded');
         req.onsuccess = () => {
           const get = req.result.transaction('annotations').objectStore('annotations').getAll();
           get.onsuccess = () => {

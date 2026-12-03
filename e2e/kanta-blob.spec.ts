@@ -26,7 +26,7 @@ test('kanta ottaa vastaan blobin', async ({ page, browserName }) => {
         const raportti: Record<string, string> = {};
         const virheeksi = (e: unknown) => (e instanceof Error ? `${e.name}: ${e.message}` : String(e));
 
-        const req = indexedDB.open('sanoittaja', versio);
+        const req = indexedDB.open('enchorded', versio);
         req.onerror = () => resolve({ avaus: virheeksi(req.error) });
         req.onsuccess = () => {
           const db = req.result;

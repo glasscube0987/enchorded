@@ -1,13 +1,13 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { avain, KANAVA, KANNAN_NIMI } from './nimiavaruus';
+import { avain, KANAVA, KANNAN_NIMI, VANHA_ETULIITE, VANHA_KANTA } from './nimiavaruus';
 
 /**
  * Oikean sovelluksen tallennusnimet: laitteilla on näillä nimillä kirjasto ja
- * asetukset. Nimen vaihto hävittäisi ne ilman virheilmoitusta (CLAUDE.md:
- * «Nimi vaihtui, tallennus ei»). Uusi avain lisätään tähän luetteloon; vanhaa
- * ei poisteta eikä muuteta.
+ * asetukset. Nimen vaihto ilman siirtoa hävittäisi ne ilman virheilmoitusta
+ * (CLAUDE.md: «Nimi vaihtui»). Uusi avain lisätään tähän luetteloon; vanhaa
+ * ei poisteta eikä muuteta. Siirto (`muutto.ts`) kopioi juuri nämä.
  */
 const AVAIMET = [
   'autoBackup',
@@ -26,6 +26,7 @@ const AVAIMET = [
   'lineClipboard',
   'live',
   'lyricSize',
+  'muutto',
   'notation',
   'sort',
   'theme',
@@ -44,9 +45,15 @@ describe('tallennuksen nimiavaruus', () => {
     expect(KANAVA).toBe('prod');
   });
 
-  it('kannan nimi ja avainten muoto ovat ennallaan', () => {
-    expect(KANNAN_NIMI).toBe('sanoittaja');
-    expect(avain('theme')).toBe('sanoittaja.theme');
+  it('kannan nimi ja avainten muoto', () => {
+    expect(KANNAN_NIMI).toBe('enchorded');
+    expect(avain('theme')).toBe('enchorded.theme');
+  });
+
+  /* Laitteilla oleva kirjasto on näillä nimillä: siirto lukee niistä. */
+  it('nimenvaihtoa edeltävät nimet ovat tavulleen ennallaan', () => {
+    expect(VANHA_KANTA).toBe('sanoittaja');
+    expect(VANHA_ETULIITE).toBe('sanoittaja.');
   });
 
   it('koodi käyttää vain tunnettuja avaimia, eikä yhtäkään ole poistettu', () => {
@@ -59,7 +66,7 @@ describe('tallennuksen nimiavaruus', () => {
 
   it('suoria avainmerkkijonoja ei kirjoiteta ohi nimiavaruuden', () => {
     const ohi = lahteet(join(__dirname, '..')).filter(
-      (tiedosto) => !tiedosto.endsWith('nimiavaruus.ts') && /'sanoittaja\.[a-zA-Z]/.test(readFileSync(tiedosto, 'utf8')),
+      (tiedosto) => !tiedosto.endsWith('nimiavaruus.ts') && /'(sanoittaja|enchorded)\.[a-zA-Z]/.test(readFileSync(tiedosto, 'utf8')),
     );
     expect(ohi).toEqual([]);
   });

@@ -13,7 +13,7 @@ async function lisaaToinen(page: Page): Promise<void> {
   await page.evaluate(
     (versio) =>
       new Promise<void>((resolve, reject) => {
-        const req = indexedDB.open('sanoittaja', versio);
+        const req = indexedDB.open('enchorded', versio);
         req.onsuccess = () => {
           const tx = req.result.transaction('songs', 'readwrite');
           tx.objectStore('songs').put({

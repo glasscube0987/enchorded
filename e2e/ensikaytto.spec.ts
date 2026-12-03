@@ -14,7 +14,7 @@ const IPHONE =
 
 async function tyhjaKirjasto(page: Page) {
   await page.goto('/');
-  await page.evaluate(() => localStorage.setItem('sanoittaja.lang', 'en'));
+  await page.evaluate(() => localStorage.setItem('enchorded.lang', 'en'));
   await page.reload();
   await expect(page.locator('.empty-note')).toContainText('No songs yet.');
 }

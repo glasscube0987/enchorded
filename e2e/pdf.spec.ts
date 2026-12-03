@@ -13,13 +13,13 @@ import type { Song } from '../src/lib/types';
 
 async function avaaKylvettyna(page: Page, song: Song, merkinnat: object[] = []) {
   await page.goto('/');
-  await page.evaluate(() => localStorage.setItem('sanoittaja.lang', 'en'));
+  await page.evaluate(() => localStorage.setItem('enchorded.lang', 'en'));
   await page.reload();
   await page.waitForSelector('.topbar');
   await page.evaluate(
     ({ s, m, versio }) =>
       new Promise<void>((resolve, reject) => {
-        const req = indexedDB.open('sanoittaja', versio);
+        const req = indexedDB.open('enchorded', versio);
         req.onsuccess = () => {
           const tx = req.result.transaction(['songs', 'annotations'], 'readwrite');
           tx.objectStore('songs').put(s);

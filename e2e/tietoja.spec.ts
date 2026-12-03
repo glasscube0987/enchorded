@@ -77,7 +77,7 @@ test('palautelinkki asetuksissa ja kaatumisnäkymässä vain kun osoite on asete
   await page.evaluate(
     (v) =>
       new Promise<void>((resolve, reject) => {
-        const req = indexedDB.open('sanoittaja', v);
+        const req = indexedDB.open('enchorded', v);
         req.onsuccess = () => {
           const tx = req.result.transaction('songs', 'readwrite');
           tx.objectStore('songs').put({ id: 'rikki', title: 'Rikki', songKey: '', createdAt: 1, updatedAt: 9 });

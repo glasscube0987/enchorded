@@ -12,7 +12,7 @@ import type { Page } from '@playwright/test';
 
 async function avaa(page: Page): Promise<void> {
   await page.goto('/');
-  await page.evaluate(() => localStorage.setItem('sanoittaja.lang', 'en'));
+  await page.evaluate(() => localStorage.setItem('enchorded.lang', 'en'));
   await page.reload();
 }
 

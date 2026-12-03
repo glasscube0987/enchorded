@@ -22,7 +22,7 @@ const SIVU_2 = {
 let kutsut: { url: string; body: unknown }[];
 
 beforeEach(() => {
-  const store = new Map<string, string>([['sanoittaja.dropbox.token', 'token']]);
+  const store = new Map<string, string>([['enchorded.dropbox.token', 'token']]);
   globalThis.localStorage = {
     getItem: (k: string) => store.get(k) ?? null,
     setItem: (k: string, v: string) => void store.set(k, v),

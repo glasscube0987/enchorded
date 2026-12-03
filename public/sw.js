@@ -24,6 +24,12 @@ const ETULIITE = '__ETULIITE__';
  */
 const CACHE = `${ETULIITE}-v3`;
 const OMA_VERSIO = new RegExp(`^${ETULIITE}-v\\d+$`);
+/*
+ * Nimenvaihtoa (sanoittaja → enchorded) edeltävät saman kanavan välimuistit.
+ * Alkuperä on sama, joten ne jäisivät muuten laitteelle pysyvästi.
+ */
+const VANHA_ETULIITE = '__VANHA_ETULIITE__';
+const VANHA_VERSIO = new RegExp(`^${VANHA_ETULIITE}-v\\d+$`);
 const KUORI = ['./', './manifest.webmanifest'];
 
 /*
@@ -51,7 +57,9 @@ self.addEventListener('install', (event) => {
  */
 async function siivoa() {
   const avaimet = await caches.keys();
-  await Promise.all(avaimet.filter((k) => k !== CACHE && OMA_VERSIO.test(k)).map((k) => caches.delete(k)));
+  await Promise.all(
+    avaimet.filter((k) => k !== CACHE && (OMA_VERSIO.test(k) || VANHA_VERSIO.test(k))).map((k) => caches.delete(k)),
+  );
   // Tyhjä lista (build ei kirjoittanut sitä) ei saa tyhjentää välimuistia.
   if (TIEDOSTOT.length === 0) return 0;
   const cache = await caches.open(CACHE);

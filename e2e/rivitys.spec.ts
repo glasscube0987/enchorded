@@ -487,7 +487,7 @@ function merkinnat(page: Page): Promise<Record<string, unknown>[]> {
   return page.evaluate(
     (versio) =>
       new Promise<Record<string, unknown>[]>((resolve, reject) => {
-        const req = indexedDB.open('sanoittaja', versio);
+        const req = indexedDB.open('enchorded', versio);
         req.onsuccess = () => {
           const all = req.result.transaction('annotations').objectStore('annotations').getAll();
           all.onsuccess = () => resolve(all.result as Record<string, unknown>[]);

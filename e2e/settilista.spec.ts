@@ -85,7 +85,7 @@ function tallennettuJarjestys(page: Page): Promise<string[]> {
   return page.evaluate(
     (versio) =>
       new Promise<string[]>((resolve, reject) => {
-        const req = indexedDB.open('sanoittaja', versio);
+        const req = indexedDB.open('enchorded', versio);
         req.onsuccess = () => {
           const tx = req.result.transaction(['setlists', 'songs']);
           const setit = tx.objectStore('setlists').getAll();

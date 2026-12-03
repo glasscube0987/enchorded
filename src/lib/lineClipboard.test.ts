@@ -56,18 +56,18 @@ describe('lineClipboard', () => {
    * Tyhjä leikepöytä on turvallisempi vastaus kuin puolikas rivi.
    */
   it('torjuu vajaan tietueen', () => {
-    muisti({ 'sanoittaja.lineClipboard': '{"id":"l","text":"sanoja"}' });
+    muisti({ 'enchorded.lineClipboard': '{"id":"l","text":"sanoja"}' });
     expect(loadLine()).toBeNull();
 
-    muisti({ 'sanoittaja.lineClipboard': '{"id":"l","chords":[]}' });
+    muisti({ 'enchorded.lineClipboard': '{"id":"l","chords":[]}' });
     expect(loadLine()).toBeNull();
 
-    muisti({ 'sanoittaja.lineClipboard': '{"id":"l","text":"x","chords":[],"bars":"Am"}' });
+    muisti({ 'enchorded.lineClipboard': '{"id":"l","text":"x","chords":[],"bars":"Am"}' });
     expect(loadLine()).toBeNull();
   });
 
   it('torjuu kelvottoman JSONin', () => {
-    muisti({ 'sanoittaja.lineClipboard': 'ei-jsonia' });
+    muisti({ 'enchorded.lineClipboard': 'ei-jsonia' });
     expect(loadLine()).toBeNull();
   });
 
@@ -87,7 +87,7 @@ describe('melodiarivin kopio', () => {
   });
 
   it('rikkinäinen melodia hylätään eikä kaada editoria', () => {
-    muisti({ 'sanoittaja.lineClipboard': JSON.stringify({ id: 'm', text: '', chords: [], melody: { meter: '4/4', notes: [{ len: 4 }] } }) });
+    muisti({ 'enchorded.lineClipboard': JSON.stringify({ id: 'm', text: '', chords: [], melody: { meter: '4/4', notes: [{ len: 4 }] } }) });
     expect(loadLine()).toBeNull();
   });
 });

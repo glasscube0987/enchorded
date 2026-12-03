@@ -12,7 +12,7 @@
  */
 
 /** Mitä yritettiin: viesti käyttäjälle riippuu siitä mitä jäi tekemättä. */
-export type FailureKind = 'save' | 'delete' | 'read' | 'pdf';
+export type FailureKind = 'save' | 'delete' | 'read' | 'pdf' | 'move';
 
 export interface Failure {
   kind: FailureKind;
@@ -24,9 +24,23 @@ type Listener = (failure: Failure) => void;
 
 const kuuntelijat = new Set<Listener>();
 
+/*
+ * Virhe ennen ensimmäistä kuuntelijaa. Kirjaston siirto vanhalta nimeltä
+ * ajetaan ennen kuin sovellus on piirretty, eikä sen virhe saa kadota siksi,
+ * ettei kukaan vielä kuunnellut.
+ */
+let odottava: Failure | null = null;
+let kuunneltu = false;
+
 /** Tilaa virheet. Palauttaa funktion jolla tilaus puretaan. */
 export function onFailure(listener: Listener): () => void {
   kuuntelijat.add(listener);
+  kuunneltu = true;
+  if (odottava) {
+    const f = odottava;
+    odottava = null;
+    listener(f);
+  }
   return () => {
     kuuntelijat.delete(listener);
   };
@@ -36,6 +50,7 @@ export function reportFailure(kind: FailureKind, err: unknown): void {
   // Konsoliin edelleen: pinon jälki on vianetsinnässä arvokkaampi kuin viesti.
   console.error(`Kantatoiminto epäonnistui (${kind})`, err);
   const failure: Failure = { kind, message: err instanceof Error ? err.message : String(err) };
+  if (!kuunneltu) odottava = failure;
   for (const kuuntelija of kuuntelijat) kuuntelija(failure);
 }
 

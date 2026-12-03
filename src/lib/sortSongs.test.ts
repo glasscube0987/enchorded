@@ -108,7 +108,7 @@ describe('valinnan muistaminen', () => {
 
   it('hylkää tuntemattoman arvon', () => {
     // Vanha tai käsin muokattu arvo ei saa rikkoa listaa.
-    localStorage.setItem('sanoittaja.sort', 'roskaa');
+    localStorage.setItem('enchorded.sort', 'roskaa');
     expect(loadSortOrder()).toBe('edited');
   });
 });

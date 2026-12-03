@@ -8,7 +8,7 @@ import react from '@vitejs/plugin-react';
 
 /**
  * Julkaisukanava: `vite build --mode beta` tekee testiosoitteen buildin
- * (`/sanoittaja/beta/`). Beta saa oman tallennuksen nimiavaruuden
+ * (`/enchorded/beta/`). Beta saa oman tallennuksen nimiavaruuden
  * (`lib/nimiavaruus.ts`), oman välimuistin ja oman nimen kotiruudulle.
  */
 function kanava(mode: string): 'prod' | 'beta' {
@@ -57,7 +57,8 @@ function swTiedostot(mode: string): Plugin {
     writeBundle() {
       const sw = join(outDir, 'sw.js');
       const sisalto = readFileSync(sw, 'utf8')
-        .replace("'__ETULIITE__'", JSON.stringify(beta ? 'sanoittaja-beta' : 'sanoittaja'))
+        .replace("'__ETULIITE__'", JSON.stringify(beta ? 'enchorded-beta' : 'enchorded'))
+        .replace("'__VANHA_ETULIITE__'", JSON.stringify(beta ? 'sanoittaja-beta' : 'sanoittaja'))
         .replace('/*__TIEDOSTOT__*/ []', JSON.stringify(tiedostot.map((t) => `./${t}`)));
       writeFileSync(sw, sisalto);
       if (beta) {

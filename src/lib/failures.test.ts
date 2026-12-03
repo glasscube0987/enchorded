@@ -50,4 +50,20 @@ describe('failures', () => {
     pura();
     expect(saadut).toEqual([]);
   });
+
+  /* Kirjaston siirto ajetaan ennen kuin sovellus on piirretty ja alkaa kuunnella. */
+  it('ennen ensimmäistä kuuntelijaa tullut virhe toimitetaan sille', async () => {
+    vi.resetModules();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const tuore = await import('./failures');
+    tuore.reportFailure('move', new Error('kanta lukossa'));
+    const saadut: Failure[] = [];
+    const pura = tuore.onFailure((f) => saadut.push(f));
+    pura();
+    expect(saadut).toEqual([{ kind: 'move', message: 'kanta lukossa' }]);
+    // Vain kerran: seuraava kuuntelija ei saa samaa uudelleen.
+    const toiset: Failure[] = [];
+    tuore.onFailure((f) => toiset.push(f))();
+    expect(toiset).toEqual([]);
+  });
 });

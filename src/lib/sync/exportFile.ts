@@ -263,7 +263,7 @@ export function lastBackupAt(): number | null {
  * napautusta, joten listan huomautus ei muuten päivittyisi ennen seuraavaa
  * uudelleenlatausta.
  */
-export const BACKUP_EVENT = 'sanoittaja:backup';
+export const BACKUP_EVENT = 'enchorded:backup';
 
 export function markBackupTaken(at: number = Date.now()): void {
   localStorage.setItem(LAST_BACKUP_KEY, String(at));

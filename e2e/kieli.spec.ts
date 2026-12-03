@@ -26,7 +26,7 @@ test('osioiden nimet seuraavat kieltä eivätkä tallennu lauluun', async ({ pag
   await expect.poll(() => osiot(page)).toEqual(['Verse 1', 'Chorus', 'Verse 2']);
 
   // Sama laulu suomeksi: data on kielineutraalia, vain esitys vaihtuu.
-  await page.evaluate(() => localStorage.setItem('sanoittaja.lang', 'fi'));
+  await page.evaluate(() => localStorage.setItem('enchorded.lang', 'fi'));
   await page.reload();
   await page.locator('.song-card').first().click();
   await expect.poll(() => osiot(page)).toEqual(['Säkeistö 1', 'Kertosäe', 'Säkeistö 2']);

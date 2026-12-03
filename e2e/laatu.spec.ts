@@ -208,7 +208,7 @@ test('rikkinäinen tietue johtaa kaatumisnäkymään, josta saa varmuuskopion', 
   await page.evaluate(
     (versio) =>
       new Promise<void>((resolve, reject) => {
-        const req = indexedDB.open('sanoittaja', versio);
+        const req = indexedDB.open('enchorded', versio);
         req.onsuccess = () => {
           const tx = req.result.transaction('songs', 'readwrite');
           // `lines` puuttuu: lista lukee siitä rivimäärän ja kaatuu.

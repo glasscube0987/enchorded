@@ -55,11 +55,11 @@ export async function avaaLista(page: Page, song: Song = laulu()): Promise<void>
   await page.goto('/');
   // Kieli lukitaan englanniksi, jottei testien odotettu teksti riipu selaimen
   // kieliasetuksesta.
-  await page.evaluate(() => localStorage.setItem('sanoittaja.lang', 'en'));
+  await page.evaluate(() => localStorage.setItem('enchorded.lang', 'en'));
   await page.evaluate(
     ({ s, versio }) =>
       new Promise<void>((resolve, reject) => {
-        const req = indexedDB.open('sanoittaja', versio);
+        const req = indexedDB.open('enchorded', versio);
         req.onupgradeneeded = () => {
           const db = req.result;
           if (!db.objectStoreNames.contains('songs')) db.createObjectStore('songs', { keyPath: 'id' });
@@ -109,7 +109,7 @@ async function kylvaLaulu(page: Page, song: Song): Promise<void> {
   await page.evaluate(
     ({ s, versio }) =>
       new Promise<void>((resolve, reject) => {
-        const req = indexedDB.open('sanoittaja', versio);
+        const req = indexedDB.open('enchorded', versio);
         req.onsuccess = () => {
           const tx = req.result.transaction('songs', 'readwrite');
           tx.objectStore('songs').put(s);
@@ -172,7 +172,7 @@ export function tallennettuLaulu(page: Page, songId = 'testi'): Promise<string> 
   return page.evaluate(
     ({ id, versio }) =>
       new Promise<string>((resolve, reject) => {
-        const req = indexedDB.open('sanoittaja', versio);
+        const req = indexedDB.open('enchorded', versio);
         req.onsuccess = () => {
           const get = req.result.transaction('songs').objectStore('songs').get(id);
           get.onsuccess = () => resolve(JSON.stringify(get.result));
@@ -228,9 +228,9 @@ export function dropboxViennit(page: Page): Promise<DropboxVienti[]> {
 /** Voimassa oleva Dropbox-kirjautuminen ilman oikeaa OAuth-kulkua. */
 export async function kirjauduDropboxiin(page: Page): Promise<void> {
   await page.evaluate(() => {
-    localStorage.setItem('sanoittaja.dropbox.clientId', 'testi-avain');
-    localStorage.setItem('sanoittaja.dropbox.token', 'testi-token');
-    localStorage.setItem('sanoittaja.dropbox.refresh', 'testi-refresh');
+    localStorage.setItem('enchorded.dropbox.clientId', 'testi-avain');
+    localStorage.setItem('enchorded.dropbox.token', 'testi-token');
+    localStorage.setItem('enchorded.dropbox.refresh', 'testi-refresh');
   });
 }
 
@@ -308,7 +308,7 @@ export function nauhoitteet(page: Page): Promise<{ songId: string; name: string 
   return page.evaluate(
     (versio) =>
       new Promise<{ songId: string; name: string }[]>((resolve, reject) => {
-        const req = indexedDB.open('sanoittaja', versio);
+        const req = indexedDB.open('enchorded', versio);
         req.onsuccess = () => {
           const all = req.result.transaction('recordings').objectStore('recordings').getAll();
           all.onsuccess = () =>
@@ -331,7 +331,7 @@ export function laulujenNimet(page: Page): Promise<string[]> {
   return page.evaluate(
     (versio) =>
       new Promise<string[]>((resolve, reject) => {
-        const req = indexedDB.open('sanoittaja', versio);
+        const req = indexedDB.open('enchorded', versio);
         req.onsuccess = () => {
           const all = req.result.transaction('songs').objectStore('songs').getAll();
           all.onsuccess = () => resolve((all.result as { title: string }[]).map((s) => s.title));

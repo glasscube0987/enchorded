@@ -17,11 +17,11 @@ async function kylvaVanhaKanta(page: Page) {
   // version 1 avaaminen ei ole enää mahdollista. Ladataan siksi ensin
   // pelkkä kuvatiedosto: sama lähde, ei sovellusta.
   await page.goto('/icon.svg');
-  await page.evaluate(() => localStorage.setItem('sanoittaja.lang', 'en'));
+  await page.evaluate(() => localStorage.setItem('enchorded.lang', 'en'));
   await page.evaluate(
     () =>
       new Promise<void>((resolve, reject) => {
-        const req = indexedDB.open('sanoittaja', 1);
+        const req = indexedDB.open('enchorded', 1);
         req.onupgradeneeded = () => {
           const db = req.result;
           db.createObjectStore('songs', { keyPath: 'id' });
@@ -66,7 +66,7 @@ test('uudet taulut syntyvät vanhan kannan päälle', async ({ page }) => {
   const taulut = await page.evaluate(
     () =>
       new Promise<string[]>((resolve, reject) => {
-        const req = indexedDB.open('sanoittaja');
+        const req = indexedDB.open('enchorded');
         req.onsuccess = () => {
           const names = Array.from(req.result.objectStoreNames);
           req.result.close();
@@ -80,7 +80,7 @@ test('uudet taulut syntyvät vanhan kannan päälle', async ({ page }) => {
 
 test('version 1 varmuuskopio kelpaa edelleen tuontiin', async ({ page }) => {
   await page.goto('/');
-  await page.evaluate(() => localStorage.setItem('sanoittaja.lang', 'en'));
+  await page.evaluate(() => localStorage.setItem('enchorded.lang', 'en'));
   await page.reload();
 
   // Täsmälleen se muoto, jonka aiemmat versiot kirjoittivat.
@@ -112,7 +112,7 @@ test('version 1 varmuuskopio kelpaa edelleen tuontiin', async ({ page }) => {
 
 test('uusi varmuuskopio sisältää settilistat ja merkinnät', async ({ page }) => {
   await page.goto('/');
-  await page.evaluate(() => localStorage.setItem('sanoittaja.lang', 'en'));
+  await page.evaluate(() => localStorage.setItem('enchorded.lang', 'en'));
   await page.reload();
 
   const lataus = page.waitForEvent('download');
@@ -134,7 +134,7 @@ test('uudemman version varmuuskopio torjutaan selvällä virheellä', async ({ p
    * tarkistettu lainkaan.
    */
   await page.goto('/');
-  await page.evaluate(() => localStorage.setItem('sanoittaja.lang', 'en'));
+  await page.evaluate(() => localStorage.setItem('enchorded.lang', 'en'));
   await page.reload();
 
   const tulevaPaketti = JSON.stringify({

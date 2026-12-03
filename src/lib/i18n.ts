@@ -31,6 +31,7 @@ const en = {
   'fail.delete': 'Deleting failed — the item may come back.',
   'fail.read': 'Stored data could not be read.',
   'fail.pdf': 'Creating the PDF failed.',
+  'fail.move': 'Moving your library to the app’s new name failed. Nothing was deleted: restore a backup from Settings.',
 
   'crash.title': 'Something went wrong',
   'crash.text':
@@ -391,6 +392,7 @@ const fi: Record<Key, string> = {
   'fail.delete': 'Poisto epäonnistui — kohde voi palata näkyviin.',
   'fail.read': 'Tallennettua tietoa ei voitu lukea.',
   'fail.pdf': 'PDF:n tekeminen epäonnistui.',
+  'fail.move': 'Kirjaston siirto sovelluksen uudelle nimelle epäonnistui. Mitään ei poistettu: palauta varmuuskopio asetuksista.',
 
   'crash.title': 'Jokin meni vikaan',
   'crash.text':

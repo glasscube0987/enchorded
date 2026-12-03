@@ -48,7 +48,7 @@ describe('varmuuskopion ikä', () => {
   });
 
   it('sietää rikkinäisen arvon', () => {
-    localStorage.setItem('sanoittaja.lastBackup', 'roska');
+    localStorage.setItem('enchorded.lastBackup', 'roska');
     expect(lastBackupAt()).toBeNull();
   });
 });

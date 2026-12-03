@@ -37,7 +37,7 @@ async function avaaLive(page: Page, kynalaite = false) {
     // Kynän havainto muistetaan laitteelle, joten iPadilla se on tosi jo ennen
     // kuin live-tila avataan. Juuri se tila rikkoi tekstitilan sormikäytön.
     await page.addInitScript(() => {
-      localStorage.setItem('sanoittaja.live', JSON.stringify({ penSeen: true }));
+      localStorage.setItem('enchorded.live', JSON.stringify({ penSeen: true }));
     });
   }
   await avaaLaulu(page, piirrettavaLaulu());
@@ -288,9 +288,9 @@ test('kannan uudelleenluku kesken kirjoituksen ei hävitä kirjoitettua', async 
   await page.evaluate(
     (versio) =>
       new Promise<void>((resolve) => {
-        window.dispatchEvent(new Event('sanoittaja:annotations'));
+        window.dispatchEvent(new Event('enchorded:annotations'));
         // Oma luku samaan kantaan valmistuu sovelluksen luvun jälkeen.
-        const req = indexedDB.open('sanoittaja', versio);
+        const req = indexedDB.open('enchorded', versio);
         req.onsuccess = () => {
           const get = req.result.transaction('annotations').objectStore('annotations').getAll();
           get.onsuccess = () => requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
@@ -546,7 +546,7 @@ test('tallennettu kenttä on vanhalle versiolle vaaraton', async ({ page }) => {
   const tallennettu = await page.evaluate(
     (versio) =>
       new Promise<Record<string, unknown>[]>((resolve, reject) => {
-        const req = indexedDB.open('sanoittaja', versio);
+        const req = indexedDB.open('enchorded', versio);
         req.onsuccess = () => {
           const get = req.result.transaction('annotations').objectStore('annotations').getAll();
           get.onsuccess = () => resolve(get.result as Record<string, unknown>[]);
@@ -635,7 +635,7 @@ test('kesken jäänyt tyhjä kenttä siivoutuu laulua avattaessa', async ({ page
   await page.evaluate(
     (versio) =>
       new Promise<void>((resolve, reject) => {
-        const req = indexedDB.open('sanoittaja', versio);
+        const req = indexedDB.open('enchorded', versio);
         req.onsuccess = () => {
           const tx = req.result.transaction('annotations', 'readwrite');
           tx.objectStore('annotations').put({
@@ -676,7 +676,7 @@ test('kesken jäänyt tyhjä kenttä siivoutuu laulua avattaessa', async ({ page
   const jaljella = await page.evaluate(
     (versio) =>
       new Promise<number>((resolve, reject) => {
-        const req = indexedDB.open('sanoittaja', versio);
+        const req = indexedDB.open('enchorded', versio);
         req.onsuccess = () => {
           const get = req.result.transaction('annotations').objectStore('annotations').getAll();
           get.onsuccess = () => resolve(get.result.length);

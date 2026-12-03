@@ -21,7 +21,7 @@ function kaikki(page: Page, store: 'songs' | 'annotations'): Promise<Rivi[]> {
   return page.evaluate(
     ({ store, versio }) =>
       new Promise<Rivi[]>((resolve, reject) => {
-        const req = indexedDB.open('sanoittaja', versio);
+        const req = indexedDB.open('enchorded', versio);
         req.onsuccess = () => {
           const all = req.result.transaction(store).objectStore(store).getAll();
           all.onsuccess = () => resolve(all.result as Rivi[]);
@@ -38,7 +38,7 @@ test('monistettu laulu avautuu kopiona ja saa merkinnät omille riveilleen', asy
   await page.evaluate(
     (versio) =>
       new Promise<void>((resolve, reject) => {
-        const req = indexedDB.open('sanoittaja', versio);
+        const req = indexedDB.open('enchorded', versio);
         req.onsuccess = () => {
           const tx = req.result.transaction('annotations', 'readwrite');
           tx.objectStore('annotations').put({

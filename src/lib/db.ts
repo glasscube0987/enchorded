@@ -57,6 +57,34 @@ function reqResult<T>(req: IDBRequest<T>): Promise<T> {
   });
 }
 
+/** Varastot joita siirto vanhalta nimeltä kopioi (`muutto.ts`). */
+export const VARASTOT = ['songs', 'setlists', 'annotations', 'recordings'] as const;
+export type Varasto = (typeof VARASTOT)[number];
+
+/** Onko kanta tyhjä: ei lauluja eikä settejä. */
+export async function onTyhjaKanta(): Promise<boolean> {
+  const db = await openDb();
+  const tx = db.transaction(['songs', 'setlists']);
+  const [laulut, setit] = await Promise.all([
+    reqResult(tx.objectStore('songs').count()),
+    reqResult(tx.objectStore('setlists').count()),
+  ]);
+  return laulut + setit === 0;
+}
+
+/**
+ * Tietueet sellaisinaan kantaan yhdellä transaktiolla: siirto on kaikki tai ei
+ * mitään, eikä puolikas kirjasto jää näkyviin.
+ */
+export async function kirjoitaRaakana(rivit: Partial<Record<Varasto, unknown[]>>): Promise<void> {
+  const db = await openDb();
+  const tx = db.transaction([...VARASTOT], 'readwrite');
+  for (const varasto of VARASTOT) {
+    for (const rivi of rivit[varasto] ?? []) tx.objectStore(varasto).put(rivi);
+  }
+  await txDone(tx);
+}
+
 export async function listSongs(): Promise<Song[]> {
   const db = await openDb();
   const songs = await reqResult(db.transaction('songs').objectStore('songs').getAll());
@@ -164,7 +192,7 @@ export async function listAnnotations(songId: string, siivoaTyhjat = false): Pro
  * lukija ehtisi lukea vielä vanhan tilan, ja juuri piirretty veto välähtäisi
  * pois näkyvistä.
  */
-export const ANNOTATIONS_EVENT = 'sanoittaja:annotations';
+export const ANNOTATIONS_EVENT = 'enchorded:annotations';
 
 function merkinnatMuuttuivat(): void {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(ANNOTATIONS_EVENT));
