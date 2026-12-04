@@ -79,7 +79,7 @@ test('kirjautuminen onnistuu ilman omia tunnuksia', async ({ page }) => {
   await expect.poll(() => osoite).not.toBe('');
   const url = new URL(osoite);
   // Asetuksiin ei ole koskettu: sovelluksen oma tunnus riittää.
-  expect(url.searchParams.get('client_id')).toBe('gvl73tnz8a7by9s');
+  expect(url.searchParams.get('client_id')).toBe('pbxng51q80hlr0h');
   expect(url.searchParams.get('token_access_type')).toBe('offline');
   expect(url.searchParams.get('code_challenge_method')).toBe('S256');
   // Paluuosoite on täsmälleen se, joka Dropboxiin on rekisteröitävä.

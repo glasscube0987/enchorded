@@ -92,9 +92,19 @@ describe('Dropbox-tunnus', () => {
   it('tunnuksen vaihto katkaisee kirjautumisen', () => {
     localStorage.setItem('enchorded.dropbox.token', 'vanha');
     localStorage.setItem('enchorded.dropbox.refresh', 'vanha');
+    localStorage.setItem('enchorded.dropbox.tokenFor', DEFAULT_CLIENT_ID);
     expect(dropboxProvider.isConnected()).toBe(true);
     setDropboxClientId('chordlog-avain');
     expect(dropboxProvider.isConnected()).toBe(false);
+  });
+
+  /* Sovelluksen oma Dropbox-sovellus vaihtui (Chordlog → Enchorded). Vanhalla
+     oletuksella tehty kirjautuminen ei saa jatkaa vanhaan kansioon. */
+  it('oletussovelluksen vaihto katkaisee sitä edeltävän kirjautumisen', () => {
+    localStorage.setItem('enchorded.dropbox.token', 'chordlogin');
+    localStorage.setItem('enchorded.dropbox.refresh', 'chordlogin');
+    expect(dropboxProvider.isConnected()).toBe(false);
+    expect(localStorage.getItem('enchorded.dropbox.refresh')).toBeNull();
   });
 
   it('saman tunnuksen tallennus ei kirjaa ulos', () => {

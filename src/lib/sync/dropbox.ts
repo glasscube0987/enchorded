@@ -18,7 +18,7 @@ import { SyncVirhe } from './virhe';
  * julkiseksi eikä sillä yksin pääse mihinkään: käyttäjä hyväksyy kirjautumisen
  * itse, ja tokenit jäävät hänen laitteelleen. App secretiä ei käytetä.
  */
-export const DEFAULT_CLIENT_ID = 'gvl73tnz8a7by9s';
+export const DEFAULT_CLIENT_ID = 'pbxng51q80hlr0h';
 
 const CLIENT_ID_KEY = avain('dropbox.clientId');
 const TOKEN_KEY = avain('dropbox.token');

@@ -22,6 +22,7 @@ export const MUUTOKSET: Muutos[] = [
     pvm: '2026-12-02',
     fi: [
       'Sovelluksen osoite on nyt glasscube0987.github.io/enchorded. Selaimessa kirjasto siirtyy itsestään; kotiruudun sovellus asennetaan uudesta osoitteesta, ja kirjasto palautetaan tarvittaessa varmuuskopiosta.',
+      'Pilvivarmuuskopiot menevät Dropboxissa kansioon Apps/Enchorded. Kirjaudu Dropboxiin kerran uudelleen; aiemmat kopiot ovat kansiossa Apps/Chordlog.',
       'Versio ja muutosloki näkyvät asetuksissa kohdassa Tietoja.',
       'Testiversiolla on oma osoite ja oma kirjasto, erillään oikeasta sovelluksesta.',
       'Laulun voi monistaa.',
@@ -31,6 +32,7 @@ export const MUUTOKSET: Muutos[] = [
     ],
     en: [
       'The app now lives at glasscube0987.github.io/enchorded. In the browser your library moves over by itself; install the home screen app again from the new address and restore a backup if needed.',
+      'Cloud backups go to the Apps/Enchorded folder in Dropbox. Sign in to Dropbox once more; earlier backups are in Apps/Chordlog.',
       'The version and this changelog are in Settings under About.',
       'The test version has its own address and its own library, separate from the real app.',
       'Songs can be duplicated.',

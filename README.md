@@ -261,7 +261,7 @@ ja PWA-asennus toimivat puhelimessa.
 
 **Dropbox on valmiiksi käytössä:** sovelluksella on oma Dropbox-sovelluksensa,
 joten käyttäjän tarvitsee vain kirjautua. Data menee silti kunkin käyttäjän
-*omalle* Dropbox-tilille sovelluksen kansioon (`Apps/Chordlog/`, Dropbox-sovelluksen nimen mukaan). Google Drive tarvitsee
+*omalle* Dropbox-tilille sovelluksen kansioon `Apps/Enchorded/` (Dropbox-sovelluksen nimen mukaan; joulukuuhun 2026 asti `Apps/Chordlog/`). Google Drive tarvitsee
 edelleen oman OAuth client id:n asetuksissa (⚙︎ / ”Pilviasetukset”), ja
 varmuuskopiotiedosto (”Varmuuskopioi” / ”Palauta”) toimii ilman mitään tunnuksia.
 
