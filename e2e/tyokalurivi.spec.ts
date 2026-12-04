@@ -152,10 +152,20 @@ test('kumoaminen jättää työkalut näkyviin toistoa varten', async ({ page })
   await page.locator('.line input.text').nth(1).click();
   await page.getByLabel('Up a semitone').click();
   await page.getByLabel('Up a semitone').click();
+  /* Transponointipainike vie kohdistuksen riviltä, ja työkalurivi piiloutuu
+     viiveen jälkeen (`TOOLS_HIDE_MS`). Testi painoi aiemmin kumoamista viiveen
+     sisällä ja kaatui, kun CI:n WebKit oli hitaampi. Käyttäjä napauttaa riviä
+     uudelleen, ja niin tehdään tässäkin – odotettuaan ensin viiveen yli, jotta
+     ajoitus ei voi enää ratkaista tulosta. */
+  await expect(page.locator('.line-tools')).toHaveCount(0);
+  await page.locator('.line input.text').nth(1).click();
 
   await page.locator('.line-tools').getByRole('button', { name: 'Undo' }).click();
   // Ilman kohdistuksen palautusta rivi olisi kadonnut ja riviä pitäisi
-  // napauttaa uudelleen ennen seuraavaa kumoamista.
+  // napauttaa uudelleen ennen seuraavaa kumoamista. Pelkkä näkyvyys ei
+  // riitä tarkistukseksi: työkalut näkyvät piilotusviiveen ajan joka
+  // tapauksessa, joten tarkistetaan että kohdistus palasi riville.
+  await expect(page.locator('.line input.text').nth(1)).toBeFocused();
   await expect(page.locator('.line-tools')).toHaveCount(1);
 
   await page.locator('.line-tools').getByRole('button', { name: 'Undo' }).click();
