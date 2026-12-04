@@ -25,6 +25,36 @@ const TOKEN_KEY = avain('dropbox.token');
 const REFRESH_KEY = avain('dropbox.refresh');
 const EXPIRES_KEY = avain('dropbox.expires');
 const VERIFIER_KEY = avain('dropbox.verifier');
+/** Minkä Dropbox-sovelluksen (client id) kirjautuminen on tallessa. */
+const TOKEN_FOR_KEY = avain('dropbox.tokenFor');
+
+/**
+ * Client id, jolla tehdyt kirjautumiset tallentuivat ennen `TOKEN_FOR_KEY`tä.
+ * Ei vaihdu koskaan, vaikka `DEFAULT_CLIENT_ID` vaihtuisi.
+ */
+const AVAIN_ENNEN_KIRJANPITOA = 'gvl73tnz8a7by9s';
+
+/**
+ * Kelpaako tallessa oleva kirjautuminen nykyiselle Dropbox-sovellukselle.
+ *
+ * Kirjautuminen kuuluu sille sovellukselle jolla se tehtiin, ja jokaisella on
+ * oma kansionsa. Kun sovelluksen oma Dropbox-sovellus vaihtui (Chordlog →
+ * Enchorded), vanha kirjautuminen olisi jäänyt voimaan tunneiksi ja
+ * automaattinen varmuuskopio olisi kirjoittanut vanhaan kansioon, kunnes
+ * uusinta olisi epäonnistunut virheeseen. Kirjanpitoa edeltävä kirjautuminen
+ * tehtiin vanhalla oletuksella tai käyttäjän omalla avaimella; jälkimmäinen
+ * pysyy voimassa niin kauan kuin avain on asetuksissa.
+ */
+export function kirjautuminenKelpaa(tallessa: string | null, nykyinen: string, omaAvain: string): boolean {
+  return (tallessa ?? (omaAvain || AVAIN_ENNEN_KIRJANPITOA)) === nykyinen;
+}
+
+/** Unohtaa kirjautumisen, joka kuuluu toiselle Dropbox-sovellukselle. */
+function vanhentuneetPois(): void {
+  if (!localStorage.getItem(TOKEN_KEY) && !localStorage.getItem(REFRESH_KEY)) return;
+  const oma = localStorage.getItem(CLIENT_ID_KEY)?.trim() ?? '';
+  if (!kirjautuminenKelpaa(localStorage.getItem(TOKEN_FOR_KEY), getDropboxClientId(), oma)) forgetTokens();
+}
 
 const TOKEN_URL = 'https://api.dropboxapi.com/oauth2/token';
 
@@ -54,6 +84,7 @@ function storeTokens(data: TokenResponse, now = Date.now()): void {
   if (data.access_token) localStorage.setItem(TOKEN_KEY, data.access_token);
   // Refresh token tulee vain ensimmäisessä vastauksessa; päivityksessä ei.
   if (data.refresh_token) localStorage.setItem(REFRESH_KEY, data.refresh_token);
+  localStorage.setItem(TOKEN_FOR_KEY, getDropboxClientId());
   const expiry = expiryFromResponse(data, now);
   if (expiry === null) localStorage.removeItem(EXPIRES_KEY);
   else localStorage.setItem(EXPIRES_KEY, String(expiry));
@@ -63,6 +94,7 @@ function forgetTokens(): void {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(REFRESH_KEY);
   localStorage.removeItem(EXPIRES_KEY);
+  localStorage.removeItem(TOKEN_FOR_KEY);
 }
 
 function redirectUri(): string {
@@ -163,6 +195,7 @@ export async function completeDropboxAuthIfReturning(): Promise<boolean> {
 
 /** Voimassa oleva access token; uusitaan refresh tokenilla tarvittaessa. */
 async function freshAccessToken(): Promise<string> {
+  vanhentuneetPois();
   const token = localStorage.getItem(TOKEN_KEY);
   const expiry = storedExpiry();
   // Vanha kirjautuminen ilman tallennettua vanhenemisaikaa: käytetään sitä
@@ -269,7 +302,10 @@ export const dropboxProvider: CloudProvider = {
   // Oletustunnus on aina olemassa, joten käyttöönotto ei vaadi asetuksia.
   isConfigured: () => getDropboxClientId().length > 0,
   // Refresh token riittää: access token uusitaan lennossa.
-  isConnected: () => !!localStorage.getItem(REFRESH_KEY) || !!localStorage.getItem(TOKEN_KEY),
+  isConnected: () => {
+    vanhentuneetPois();
+    return !!localStorage.getItem(REFRESH_KEY) || !!localStorage.getItem(TOKEN_KEY);
+  },
 
   async connect() {
     const verifier = randomVerifier();

@@ -16,6 +16,7 @@ const AVAIMET = [
   'dropbox.clientId',
   'dropbox.expires',
   'dropbox.refresh',
+  'dropbox.tokenFor',
   'dropbox.token',
   'dropbox.verifier',
   'gdrive.clientId',

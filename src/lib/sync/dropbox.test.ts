@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { dropboxProvider } from './dropbox';
+import { DEFAULT_CLIENT_ID, dropboxProvider, kirjautuminenKelpaa } from './dropbox';
 
 /** Kaksi sivua kuten Dropbox ne antaa: ei aikajärjestyksessä. */
 const SIVU_1 = {
@@ -22,7 +22,10 @@ const SIVU_2 = {
 let kutsut: { url: string; body: unknown }[];
 
 beforeEach(() => {
-  const store = new Map<string, string>([['enchorded.dropbox.token', 'token']]);
+  const store = new Map<string, string>([
+    ['enchorded.dropbox.token', 'token'],
+    ['enchorded.dropbox.tokenFor', DEFAULT_CLIENT_ID],
+  ]);
   globalThis.localStorage = {
     getItem: (k: string) => store.get(k) ?? null,
     setItem: (k: string, v: string) => void store.set(k, v),
@@ -58,5 +61,25 @@ describe('Dropbox-kopioiden listaus', () => {
       'https://api.dropboxapi.com/2/files/list_folder/continue',
     ]);
     expect(kutsut[1].body).toEqual({ cursor: 'kursori-1' });
+  });
+});
+
+describe('kirjautuminenKelpaa', () => {
+  const VANHA = 'gvl73tnz8a7by9s';
+
+  it('kirjautuminen kelpaa sille sovellukselle jolla se tehtiin', () => {
+    expect(kirjautuminenKelpaa('uusi', 'uusi', '')).toBe(true);
+    expect(kirjautuminenKelpaa('vanha', 'uusi', '')).toBe(false);
+  });
+
+  /* Kirjanpitoa edeltävä kirjautuminen tehtiin vanhalla oletussovelluksella:
+     oletuksen vaihtuessa se ei kelpaa, eikä kopio saa mennä vanhaan kansioon. */
+  it('kirjanpitoa edeltävä kirjautuminen kuuluu vanhalle oletukselle', () => {
+    expect(kirjautuminenKelpaa(null, VANHA, '')).toBe(true);
+    expect(kirjautuminenKelpaa(null, 'uusi', '')).toBe(false);
+  });
+
+  it('omalla avaimella tehty vanha kirjautuminen pysyy niin kauan kuin avain on asetuksissa', () => {
+    expect(kirjautuminenKelpaa(null, 'oma', 'oma')).toBe(true);
   });
 });
